@@ -1,0 +1,49 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build outputs
+Debug/
+Release/
+x64/
+x86/
+Win32/
+out/
+bin/
+obj/
+
+# Intermediate files
+ipch/
+*.ipch
+*.pdb
+*.ilk
+*.idb
+*.tlog
+*.lastbuildstate
+*.log
+*.tmp
+*.cache
+
+# C++ project files
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.VC.opendb
+*.vcxproj.user
+
+# Generated binaries
+*.exe
+*.dll
+*.lib
+*.exp
+*.appx
+*.appxsym
+*.msix
+*.msixbundle
+
+# Misc
+Thumbs.db
+Desktop.ini
