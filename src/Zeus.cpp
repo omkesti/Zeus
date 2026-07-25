@@ -9,7 +9,8 @@ int main()
 	cout << "Enter name: ";
 	cin >> name;
 
-	cout << "Welcome, " << name << " =]" << endl;
+	cout << "Welcome, " << name << endl 
+		 << " =]" << endl;
 
 	return 0;
 }

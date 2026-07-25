@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Zeus.vcxproj" />
+  <Project Path="Zeus.vcxproj" Id="0431d20c-3b73-4ffb-a92f-e4f062ed317a" />
 </Solution>
