@@ -13,7 +13,6 @@ std::regex VALID_POS("^[A-H][1-8]$");
 class CHESS_BOARD 
 {
 private:
-    std::vector<std::vector<int>> MOVE_LOG;
     int BOARD[120] =
     {
         // 0 - 19
@@ -75,6 +74,15 @@ private:
         PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF
     };
 
+protected:
+    std::vector<std::vector<int>> MOVE_LOG;
+    bool white_move = true;
+    void PIECE_MOVE(const int& pos, const int& target)
+    {
+        BOARD[target] = BOARD[pos];
+        BOARD[pos] = PIECES::EMPTY;
+    }
+
 public:
     char PIECE_MAP(int piece) {
         switch (piece)
@@ -119,7 +127,8 @@ public:
         std::cout << "    a b c d e f g h\n";
     }
 
-    void ADD_MOVE(int pic, int pos, int target) {
+    void ADD_MOVE(const int& pic, const int& pos, const int& target) 
+    {
         MOVE_LOG.push_back({pic, pos, target});
     }
 
@@ -139,11 +148,56 @@ public:
     {
         if (BOARD[pos] != PIECES::EMPTY) 
         {
-            ADD_MOVE(BOARD[pos], pos, target);
-            BOARD[target] = BOARD[pos];
-            BOARD[pos] = PIECES::EMPTY;
-            return 1;
+            if (BOARD[pos] == PIECES::W_KING)
+            {
+                VALID_CASTLE(pos, target);
+            }
+            else {
+
+                ADD_MOVE(BOARD[pos], pos, target);
+                PIECE_MOVE(pos, target);
+                return 1;
+            }
         }
         else return 0;
+    }
+
+    virtual bool VALID_CASTLE(const int& pos, const int& target) {}
+};
+
+class CASTLE : public CHESS_BOARD 
+{
+    bool VALID_CASTLE(const int& pos, const int& target) override
+    {
+        // King side castling...
+        if ((pos == POS::E1 && target == POS::G1) ||
+            (pos == POS::E8 && target == POS::G8))
+        {
+            if (CASTLE_KINGSIDE(pos, target))
+                return 0;
+        }
+    }
+
+    bool CASTLE_KINGSIDE (const int& pos, const int& target)
+    {
+        // check if the king or the rook has ever moved
+        if (ISMOVE(pos) || 
+            ISMOVE((white_move) ? POS::H1 : POS::H8)) 
+            return 0;
+
+        // check if there exists any pieces between them
+
+
+        // check if any opponent piece have access on the king squares
+    }
+
+    bool ISMOVE(const int& pos)
+    {
+        for (const auto& val: MOVE_LOG)
+        {
+            if (pos == val[1] || pos == val[2])
+                return 1;
+        }
+        return 0;
     }
 };
