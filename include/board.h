@@ -3,12 +3,16 @@
 // built-in
 #include <iostream>
 #include <vector>
+#include <regex>
 
 // defined
 #include "types.h"
 
+std::regex VALID_POS("^[A-H][1-8]$");
+
 class CHESS_BOARD {
 private:
+    vector<vector<int>> MOVE_LOG;
     int BOARD[120] =
     {
         // 0 - 19
@@ -112,5 +116,16 @@ public:
 
         std::cout << "  +-----------------+\n";
         std::cout << "    a b c d e f g h\n";
+    }
+
+    
+
+    bool MAKE_MOVE(int pos, int target) {
+        if (BOARD[pos] != PIECES::EMPTY) {
+            BOARD[target] = BOARD[pos];
+            BOARD[pos] = PIECES::EMPTY;
+            return 1;
+        }
+        else return 0;
     }
 };

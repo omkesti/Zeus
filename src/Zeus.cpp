@@ -14,5 +14,10 @@ int main()
 	CHESS_BOARD CHESS;
 	CHESS.SHOW_BOARD();
 
+	if (CHESS.MAKE_MOVE(POS::E1, POS::E8))
+		cout << "\nMove successfull.\n\n";
+	else cout << "Enter valid position.";
+
+	CHESS.SHOW_BOARD();
 	return 0;
 }
