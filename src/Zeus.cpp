@@ -19,5 +19,6 @@ int main()
 	else cout << "Enter valid position.";
 
 	CHESS.SHOW_BOARD();
+	CHESS.SHOW_MOVE_LOG();
 	return 0;
 }

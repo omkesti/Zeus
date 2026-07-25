@@ -10,9 +10,10 @@
 
 std::regex VALID_POS("^[A-H][1-8]$");
 
-class CHESS_BOARD {
+class CHESS_BOARD 
+{
 private:
-    vector<vector<int>> MOVE_LOG;
+    std::vector<std::vector<int>> MOVE_LOG;
     int BOARD[120] =
     {
         // 0 - 19
@@ -118,10 +119,27 @@ public:
         std::cout << "    a b c d e f g h\n";
     }
 
-    
+    void ADD_MOVE(int pic, int pos, int target) {
+        MOVE_LOG.push_back({pic, pos, target});
+    }
 
-    bool MAKE_MOVE(int pos, int target) {
-        if (BOARD[pos] != PIECES::EMPTY) {
+    void SHOW_MOVE_LOG() 
+    {
+        for (int i = 0; i < MOVE_LOG.size(); i++) 
+        {
+            for (int j = 0; j < MOVE_LOG[i].size(); j++)
+            {
+                std::cout << MOVE_LOG[i][j] << "    ";
+            }
+            std::cout << "\n";
+        }
+    }
+
+    bool MAKE_MOVE(int pos, int target) 
+    {
+        if (BOARD[pos] != PIECES::EMPTY) 
+        {
+            ADD_MOVE(BOARD[pos], pos, target);
             BOARD[target] = BOARD[pos];
             BOARD[pos] = PIECES::EMPTY;
             return 1;
