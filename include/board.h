@@ -9,53 +9,108 @@
 
 class CHESS_BOARD {
 private:
-	int BOARD[64] = {
-		PIECES::B_ROOK,PIECES::B_KNIGHT,PIECES::B_BISHOP,PIECES::B_QUEEN,PIECES::B_KING,PIECES::B_BISHOP,PIECES::B_KNIGHT,PIECES::B_ROOK,
-		PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,
-		PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
-		PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
-		PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
-		PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
-		PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,
-		PIECES::W_ROOK,PIECES::W_KNIGHT,PIECES::W_BISHOP,PIECES::W_QUEEN,PIECES::W_KING,PIECES::W_BISHOP,PIECES::W_KNIGHT,PIECES::W_ROOK,
-	};
+    int BOARD[120] =
+    {
+        // 0 - 19
+        PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,
+        PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,
+
+        // Rank 8
+        PIECES::OFF,
+        PIECES::B_ROOK,PIECES::B_KNIGHT,PIECES::B_BISHOP,PIECES::B_QUEEN,
+        PIECES::B_KING,PIECES::B_BISHOP,PIECES::B_KNIGHT,PIECES::B_ROOK,
+        PIECES::OFF,
+
+        // Rank 7
+        PIECES::OFF,
+        PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,
+        PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,
+        PIECES::OFF,
+
+        // Rank 6
+        PIECES::OFF,
+        PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
+        PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
+        PIECES::OFF,
+
+        // Rank 5
+        PIECES::OFF,
+        PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
+        PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
+        PIECES::OFF,
+
+        // Rank 4
+        PIECES::OFF,
+        PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
+        PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
+        PIECES::OFF,
+
+        // Rank 3
+        PIECES::OFF,
+        PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
+        PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
+        PIECES::OFF,
+
+        // Rank 2
+        PIECES::OFF,
+        PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,
+        PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,
+        PIECES::OFF,
+
+        // Rank 1
+        PIECES::OFF,
+        PIECES::W_ROOK,PIECES::W_KNIGHT,PIECES::W_BISHOP,PIECES::W_QUEEN,
+        PIECES::W_KING,PIECES::W_BISHOP,PIECES::W_KNIGHT,PIECES::W_ROOK,
+        PIECES::OFF,
+
+        // 100 - 119
+        PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,
+        PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,
+        PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,
+        PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF
+    };
 
 public:
-	void SHOW_BOARD() {
-        std::string lightSquare = "\033[47m";
-        std::string darkSquare = "\033[40m";
-        std::string textStyle = "\033[1;31m"; 
-        std::string reset = "\033[0m";
+    char PIECE_MAP(int piece) {
+        switch (piece)
+        {
+            case PIECES::EMPTY:    return '.';
 
-        std::cout << "\n";
+            case PIECES::W_PAWN:   return 'P';
+            case PIECES::W_KNIGHT: return 'N';
+            case PIECES::W_BISHOP: return 'B';
+            case PIECES::W_ROOK:   return 'R';
+            case PIECES::W_QUEEN:  return 'Q';
+            case PIECES::W_KING:   return 'K';
 
-        for (int i = 0; i < 64; ++i) {
-            int row = i / 8;
-            int col = i % 8;
+            case PIECES::B_PAWN:   return 'p';
+            case PIECES::B_KNIGHT: return 'n';
+            case PIECES::B_BISHOP: return 'b';
+            case PIECES::B_ROOK:   return 'r';
+            case PIECES::B_QUEEN:  return 'q';
+            case PIECES::B_KING:   return 'k';
 
-            if (col == 0) {
-                std::cout << 8 - row << "  ";
-            }
-
-            std::string bg = ((row + col) % 2 == 0) ? lightSquare : darkSquare;
-
-            std::string pieceStr;
-            if (BOARD[i] == 0) {
-                pieceStr = "  ";  // Two spaces for empty squares
-            }
-            else if (BOARD[i] > 0) {
-                pieceStr = "+" + std::to_string(BOARD[i]); // e.g., "+1" (Two characters)
-            }
-            else {
-                pieceStr = std::to_string(BOARD[i]); // e.g., "-1" (Two characters)
-            }
-
-            std::cout << bg << " " << textStyle << pieceStr << bg << " " << reset;
-
-            if (col == 7) {
-                std::cout << "\n";
-            }
+            default: return 'X';
         }
-        std::cout << "    a   b   c   d   e   f   g   h\n";
-	}
+    }
+
+    void SHOW_BOARD() {
+        std::cout << "  +-----------------+\n";
+
+        for (int rank = 2; rank <= 9; rank++)
+        {
+            std::cout << 10 - rank << " | ";
+
+            for (int file = 1; file <= 8; file++)
+            {
+                int sq = rank * 10 + file;
+                std::cout << PIECE_MAP(BOARD[sq]) << ' ';
+            }
+
+            std::cout << "| " << '\n';
+        }
+
+        std::cout << "  +-----------------+\n";
+        std::cout << "    a b c d e f g h\n";
+    }
 };

@@ -3,22 +3,23 @@
 namespace PIECES {
 	enum {
 		EMPTY = 0,
+		OFF = -1,
 		
 		// white
 		W_PAWN = 1,
 		W_KNIGHT = 2,
 		W_BISHOP = 3,
-		W_ROOK = 5,
-		W_QUEEN = 8,
-		W_KING = 9,
+		W_ROOK = 4,
+		W_QUEEN = 5,
+		W_KING = 6,
 
 		// black
-		B_PAWN = -1,
-		B_KNIGHT = -2,
-		B_BISHOP = -3,
-		B_ROOK = -5,
-		B_QUEEN = -8,
-		B_KING = -9
+		B_PAWN = 7,
+		B_KNIGHT = 8,
+		B_BISHOP = 9,
+		B_ROOK = 10,
+		B_QUEEN = 11,
+		B_KING = 12
 	};
 }
 
