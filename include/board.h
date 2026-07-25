@@ -22,9 +22,40 @@ private:
 
 public:
 	void SHOW_BOARD() {
-		for (int i = 0; i < 64; i++) {
-			if (i % 8 == 0) std::cout << std::endl;
-			std::cout << BOARD[i];
-		}
+        std::string lightSquare = "\033[47m";
+        std::string darkSquare = "\033[40m";
+        std::string textStyle = "\033[1;31m"; 
+        std::string reset = "\033[0m";
+
+        std::cout << "\n";
+
+        for (int i = 0; i < 64; ++i) {
+            int row = i / 8;
+            int col = i % 8;
+
+            if (col == 0) {
+                std::cout << 8 - row << "  ";
+            }
+
+            std::string bg = ((row + col) % 2 == 0) ? lightSquare : darkSquare;
+
+            std::string pieceStr;
+            if (BOARD[i] == 0) {
+                pieceStr = "  ";  // Two spaces for empty squares
+            }
+            else if (BOARD[i] > 0) {
+                pieceStr = "+" + std::to_string(BOARD[i]); // e.g., "+1" (Two characters)
+            }
+            else {
+                pieceStr = std::to_string(BOARD[i]); // e.g., "-1" (Two characters)
+            }
+
+            std::cout << bg << " " << textStyle << pieceStr << bg << " " << reset;
+
+            if (col == 7) {
+                std::cout << "\n";
+            }
+        }
+        std::cout << "    a   b   c   d   e   f   g   h\n";
 	}
 };
