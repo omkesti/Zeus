@@ -1,35 +1,24 @@
 #pragma once
 
-class BOARD_STATE {
-private:
-	short CODE;
-public:
-	BOARD_STATE(short code) {
-		CODE = code;
-	}
+namespace PIECES {
+	enum {
+		EMPTY = 0,
+		
+		// white
+		W_PAWN = 1,
+		W_KNIGHT = 2,
+		W_BISHOP = 3,
+		W_ROOK = 5,
+		W_QUEEN = 8,
+		W_KING = 9,
 
-	short get() {
-		return CODE;
-	}
-};
-
-// Empty BOARD_STATE definition
-BOARD_STATE e = BOARD_STATE(0);
-
-// White BOARD_STATE definitions
-BOARD_STATE Wp = BOARD_STATE(1);
-BOARD_STATE Wk = BOARD_STATE(2);
-BOARD_STATE Wb = BOARD_STATE(3);
-BOARD_STATE Wr = BOARD_STATE(5);
-BOARD_STATE Wq = BOARD_STATE(8);
-BOARD_STATE WK = BOARD_STATE(9);
-
-// Black BOARD_STATE definitions
-BOARD_STATE Bp = BOARD_STATE(-1);
-BOARD_STATE Bk = BOARD_STATE(-2);
-BOARD_STATE Bb = BOARD_STATE(-3);
-BOARD_STATE Br = BOARD_STATE(-5);
-BOARD_STATE Bq = BOARD_STATE(-8);
-BOARD_STATE BK = BOARD_STATE(-9);
-
+		// black
+		B_PAWN = -1,
+		B_KNIGHT = -2,
+		B_BISHOP = -3,
+		B_ROOK = -5,
+		B_QUEEN = -8,
+		B_KING = -9
+	};
+}
 

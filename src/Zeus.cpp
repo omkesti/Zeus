@@ -1,16 +1,18 @@
+// pre-defined
 #include <iostream>
+#include <string>
+#include <vector>
+
+// chess
+#include "../include/types.h"
+#include "../include/board.h"
 
 using namespace std;
 
 int main() 
 {
-	string name;
-
-	cout << "Enter name: ";
-	cin >> name;
-
-	cout << "Welcome, " << name << endl 
-		 << " =]" << endl;
+	CHESS_BOARD CHESS;
+	CHESS.SHOW_BOARD();
 
 	return 0;
 }

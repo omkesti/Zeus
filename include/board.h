@@ -1,22 +1,30 @@
 #pragma once
 
 // built-in
+#include <iostream>
 #include <vector>
 
 // defined
 #include "types.h"
 
-using namespace std;
-
 class CHESS_BOARD {
-	vector<vector<BOARD_STATE>> BOARD = {
-		{Br.get(), Bk.get(), Bb.get(), Bq.get(), BK.get(), Bb.get(), Bk.get(), Br.get()},
-		{Bp.get(), Bp.get(), Bp.get(), Bp.get(), Bp.get(), Bp.get(), Bp.get(), Bp.get()},
-		{e.get(), e.get(), e.get(), e.get(), e.get(), e.get(), e.get(), e.get(),},
-		{e.get(), e.get(), e.get(), e.get(), e.get(), e.get(), e.get(), e.get(),},
-		{e.get(), e.get(), e.get(), e.get(), e.get(), e.get(), e.get(), e.get(),},
-		{e.get(), e.get(), e.get(), e.get(), e.get(), e.get(), e.get(), e.get(),},
-		{Wp.get(), Wp.get(), Wp.get(), Wp.get(), Wp.get(), Wp.get(), Wp.get(), Wp.get()},
-		{Wr.get(), Wk.get(), Wb.get(), Wq.get(), WK.get(), Wb.get(), Wk.get(), Wr.get()}
+private:
+	int BOARD[64] = {
+		PIECES::B_ROOK,PIECES::B_KNIGHT,PIECES::B_BISHOP,PIECES::B_QUEEN,PIECES::B_KING,PIECES::B_BISHOP,PIECES::B_KNIGHT,PIECES::B_ROOK,
+		PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,PIECES::B_PAWN,
+		PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
+		PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
+		PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
+		PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,PIECES::EMPTY,
+		PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,PIECES::W_PAWN,
+		PIECES::W_ROOK,PIECES::W_KNIGHT,PIECES::W_BISHOP,PIECES::W_QUEEN,PIECES::W_KING,PIECES::W_BISHOP,PIECES::W_KNIGHT,PIECES::W_ROOK,
 	};
+
+public:
+	void SHOW_BOARD() {
+		for (int i = 0; i < 64; i++) {
+			if (i % 8 == 0) std::cout << std::endl;
+			std::cout << BOARD[i];
+		}
+	}
 };
