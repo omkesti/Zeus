@@ -10,60 +10,7 @@
 class CHESS_BOARD
 {
 private:
-    void PIECE_MOVE(int pos, int target)
-    {
-        BOARD[target] = BOARD[pos];
-        BOARD[pos] = PIECES::EMPTY;
-    }
-
-    char PIECE_MAP(int piece) {
-        switch (piece)
-        {
-        case PIECES::EMPTY:    return '.';
-
-        case PIECES::W_PAWN:   return 'P';
-        case PIECES::W_KNIGHT: return 'N';
-        case PIECES::W_BISHOP: return 'B';
-        case PIECES::W_ROOK:   return 'R';
-        case PIECES::W_QUEEN:  return 'Q';
-        case PIECES::W_KING:   return 'K';
-
-        case PIECES::B_PAWN:   return 'p';
-        case PIECES::B_KNIGHT: return 'n';
-        case PIECES::B_BISHOP: return 'b';
-        case PIECES::B_ROOK:   return 'r';
-        case PIECES::B_QUEEN:  return 'q';
-        case PIECES::B_KING:   return 'k';
-
-        default: return 'X';
-        }
-    }
-
-    void UPDATE_MOVE(int pos, int target)
-    {
-        ADD_MOVE(BOARD[pos], pos, target);
-        PIECE_MOVE(pos, target);
-        white_move = !white_move;
-    }
-
-    void CASTLING_MOVE_UPDATE(int pos)
-    {
-        if (!W_KING && BOARD[pos] == PIECES::W_KING)
-            W_KING = true;
-        else if (!W_ROOK && BOARD[pos] == PIECES::W_ROOK)
-            W_ROOK = true;
-        else if (!B_KING && BOARD[pos] == PIECES::B_KING)
-            B_KING = true;
-        else if (!B_ROOK && BOARD[pos] == PIECES::B_ROOK)
-            B_ROOK = true;
-    }
-
-    void INVALID()
-    {
-        std::cout << "\nInvalid Move Played.\n";
-    }
-
-protected:
+    
     int BOARD[120] =
     {
         // 0 - 19
@@ -129,45 +76,51 @@ protected:
     int move_track = -1;
 
     bool white_move = true;
-    bool W_KING = false;
-    bool W_ROOK = false;
-    bool B_KING = false;
-    bool B_ROOK = false;
 
-public:
-    void SHOW_BOARD() {
-        std::cout << "  +-----------------+\n";
+    bool whiteking_side = false;
+    bool whitequeen_side = false;
+    bool blackking_side = false;
+    bool blackqueen_side = false;
 
-        for (int rank = 2; rank <= 9; rank++)
+    void PIECE_MOVE(int pos, int target)
+    {
+        BOARD[target] = BOARD[pos];
+        BOARD[pos] = PIECES::EMPTY;
+    }
+
+    char PIECE_MAP(int piece) {
+        switch (piece)
         {
-            std::cout << 10 - rank << " | ";
+        case PIECES::EMPTY:    return '.';
 
-            for (int file = 1; file <= 8; file++)
-            {
-                int sq = rank * 10 + file;
-                std::cout << PIECE_MAP(BOARD[sq]) << ' ';
-            }
+        case PIECES::W_PAWN:   return 'P';
+        case PIECES::W_KNIGHT: return 'N';
+        case PIECES::W_BISHOP: return 'B';
+        case PIECES::W_ROOK:   return 'R';
+        case PIECES::W_QUEEN:  return 'Q';
+        case PIECES::W_KING:   return 'K';
 
-            std::cout << "| " << '\n';
+        case PIECES::B_PAWN:   return 'p';
+        case PIECES::B_KNIGHT: return 'n';
+        case PIECES::B_BISHOP: return 'b';
+        case PIECES::B_ROOK:   return 'r';
+        case PIECES::B_QUEEN:  return 'q';
+        case PIECES::B_KING:   return 'k';
+
+        default: return 'X';
         }
+    }
 
-        std::cout << "  +-----------------+\n";
-        std::cout << "    a b c d e f g h\n";
+    void UPDATE_MOVE(int pos, int target)
+    {
+        ADD_MOVE(BOARD[pos], pos, target);
+        PIECE_MOVE(pos, target);
+        white_move = !white_move;
     }
 
     void ADD_MOVE(int pic, int pos, int target)
     {
-        MOVE_LOG[++move_track] = {pic, pos, target};
-    }
-
-    void SHOW_MOVE_LOG()
-    {
-        for (int i = 0; i <= move_track; i++)
-        {
-            std::cout << MOVE_LOG[i].piece << "  |  " <<
-                MOVE_LOG[i].pos << "  |  " <<
-                MOVE_LOG[i].target << std::endl;
-        }
+        MOVE_LOG[++move_track] = { pic, pos, target };
     }
 
     bool CHECK_TURN(int pos)
@@ -188,11 +141,72 @@ public:
         }
     }
 
-    bool MAKE_MOVE(int pos, int target)
+    void CASTLING_MOVE_UPDATE(int pos)
     {
-        if (CHECK_TURN(pos) &&
-            BOARD[pos] != PIECES::EMPTY && 
-            target != PIECES::OFF)
+        if ((!whiteking_side || !whitequeen_side) &&
+            BOARD[pos] == PIECES::W_KING)
+        {
+            whiteking_side = true;
+            whitequeen_side = true;
+        }
+        else if ((!blackking_side || !blackqueen_side) &&
+            BOARD[pos] == PIECES::B_KING)
+        {
+            blackking_side = true;
+            blackqueen_side = true;
+        }
+        else if (!whiteking_side && pos == POS::H1)
+            whiteking_side = true;
+        else if (!blackking_side && pos == POS::H8)
+            blackking_side = true;
+        else if (!whitequeen_side && pos == POS::A1)
+            whitequeen_side = true;
+        else if (!blackqueen_side && pos == POS::A8)
+            blackqueen_side = true;
+    }
+
+    void INVALID()
+    {
+        std::cout << "\nInvalid Move Played.\n";
+    }
+
+public:
+    
+    void SHOW_BOARD() {
+        std::cout << "  +-----------------+\n";
+
+        for (int rank = 2; rank <= 9; rank++)
+        {
+            std::cout << 10 - rank << " | ";
+
+            for (int file = 1; file <= 8; file++)
+            {
+                int sq = rank * 10 + file;
+                std::cout << PIECE_MAP(BOARD[sq]) << ' ';
+            }
+
+            std::cout << "| " << '\n';
+        }
+
+        std::cout << "  +-----------------+\n";
+        std::cout << "    a b c d e f g h\n";
+    }
+
+    void SHOW_MOVE_LOG()
+    {
+        for (int i = 0; i <= move_track; i++)
+        {
+            std::cout << MOVE_LOG[i].piece << "  |  " <<
+                MOVE_LOG[i].pos << "  |  " <<
+                MOVE_LOG[i].target << std::endl;
+        }
+    }
+
+    bool MAKE_MOVE(Move move)
+    {
+        if (CHECK_TURN(move.pos) &&
+            BOARD[move.pos] != PIECES::EMPTY && 
+            move.target != PIECES::OFF)
         {
             //if (BOARD[pos] == PIECES::W_KING &&
             //    (pos == POS::E1 || pos == POS::E8))
@@ -209,8 +223,8 @@ public:
             //    }
             //}
             
-            CASTLING_MOVE_UPDATE(pos);
-            UPDATE_MOVE(pos, target);
+            CASTLING_MOVE_UPDATE(move.pos);
+            UPDATE_MOVE(move.pos, move.target);
             return 1;
         }
         else
