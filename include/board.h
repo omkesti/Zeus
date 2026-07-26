@@ -12,7 +12,7 @@ std::regex VALID_POS("^[A-H][1-8]$");
 
 class CHESS_BOARD 
 {
-private:
+protected:
     int BOARD[120] =
     {
         // 0 - 19
@@ -74,7 +74,6 @@ private:
         PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF
     };
 
-protected:
     std::vector<std::vector<int>> MOVE_LOG;
     bool white_move = true;
     void PIECE_MOVE(const int& pos, const int& target)
@@ -146,16 +145,22 @@ public:
 
     bool MAKE_MOVE(int pos, int target) 
     {
-        if (BOARD[pos] != PIECES::EMPTY) 
+        if (BOARD[pos] != PIECES::EMPTY && target != PIECES::OFF) 
         {
-            if (BOARD[pos] == PIECES::W_KING)
+            if (BOARD[pos] == PIECES::W_KING && 
+                (pos == POS::E1 || pos == POS::E8))
             {
-                VALID_CASTLE(pos, target);
+                if (VALID_CASTLE(pos, target))
+                {
+                    ADD_MOVE(BOARD[pos], pos, target);
+                    PIECE_MOVE(pos, target);
+                }
             }
             else {
 
                 ADD_MOVE(BOARD[pos], pos, target);
                 PIECE_MOVE(pos, target);
+                white_move = !white_move;
                 return 1;
             }
         }
@@ -176,6 +181,7 @@ class CASTLE : public CHESS_BOARD
             if (CASTLE_KINGSIDE(pos, target))
                 return 0;
         }
+
     }
 
     bool CASTLE_KINGSIDE (const int& pos, const int& target)
@@ -186,9 +192,13 @@ class CASTLE : public CHESS_BOARD
             return 0;
 
         // check if there exists any pieces between them
-
+        if (PIECE_EXISTS_BTW(pos, 1))
+            return 0;
 
         // check if any opponent piece have access on the king squares
+        // yet to implement
+
+        return 1;
     }
 
     bool ISMOVE(const int& pos)
@@ -199,5 +209,23 @@ class CASTLE : public CHESS_BOARD
                 return 1;
         }
         return 0;
+    }
+
+    bool PIECE_EXISTS_BTW(const int& pos, const bool &side)
+    {
+        int it = (side) ? 3 : 4;
+        for (int i = 1; i < it; i++)
+        {
+            if (side)
+            {
+                if (BOARD[pos + i] != PIECES::EMPTY)
+                    return 1;
+            }
+            else
+            {
+                if (BOARD[pos - i] != PIECES::EMPTY)
+                    return 1;
+            }
+        }
     }
 };
