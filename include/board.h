@@ -10,8 +10,45 @@
 
 std::regex VALID_POS("^[A-H][1-8]$");
 
-class CHESS_BOARD 
+class CHESS_BOARD
 {
+private:
+    void PIECE_MOVE(const int& pos, const int& target)
+    {
+        BOARD[target] = BOARD[pos];
+        BOARD[pos] = PIECES::EMPTY;
+    }
+
+    char PIECE_MAP(int piece) {
+        switch (piece)
+        {
+        case PIECES::EMPTY:    return '.';
+
+        case PIECES::W_PAWN:   return 'P';
+        case PIECES::W_KNIGHT: return 'N';
+        case PIECES::W_BISHOP: return 'B';
+        case PIECES::W_ROOK:   return 'R';
+        case PIECES::W_QUEEN:  return 'Q';
+        case PIECES::W_KING:   return 'K';
+
+        case PIECES::B_PAWN:   return 'p';
+        case PIECES::B_KNIGHT: return 'n';
+        case PIECES::B_BISHOP: return 'b';
+        case PIECES::B_ROOK:   return 'r';
+        case PIECES::B_QUEEN:  return 'q';
+        case PIECES::B_KING:   return 'k';
+
+        default: return 'X';
+        }
+    }
+
+    void UPDATE_MOVE(const int& pos, const int& target)
+    {
+        ADD_MOVE(BOARD[pos], pos, target);
+        PIECE_MOVE(pos, target);
+        white_move = !white_move;
+    }
+
 protected:
     int BOARD[120] =
     {
@@ -74,38 +111,12 @@ protected:
         PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF
     };
 
-    std::vector<std::vector<int>> MOVE_LOG;
+    Move MOVE_LOG[512];
+    int move_track = -1;
+
     bool white_move = true;
-    void PIECE_MOVE(const int& pos, const int& target)
-    {
-        BOARD[target] = BOARD[pos];
-        BOARD[pos] = PIECES::EMPTY;
-    }
 
 public:
-    char PIECE_MAP(int piece) {
-        switch (piece)
-        {
-            case PIECES::EMPTY:    return '.';
-
-            case PIECES::W_PAWN:   return 'P';
-            case PIECES::W_KNIGHT: return 'N';
-            case PIECES::W_BISHOP: return 'B';
-            case PIECES::W_ROOK:   return 'R';
-            case PIECES::W_QUEEN:  return 'Q';
-            case PIECES::W_KING:   return 'K';
-
-            case PIECES::B_PAWN:   return 'p';
-            case PIECES::B_KNIGHT: return 'n';
-            case PIECES::B_BISHOP: return 'b';
-            case PIECES::B_ROOK:   return 'r';
-            case PIECES::B_QUEEN:  return 'q';
-            case PIECES::B_KING:   return 'k';
-
-            default: return 'X';
-        }
-    }
-
     void SHOW_BOARD() {
         std::cout << "  +-----------------+\n";
 
@@ -126,106 +137,138 @@ public:
         std::cout << "    a b c d e f g h\n";
     }
 
-    void ADD_MOVE(const int& pic, const int& pos, const int& target) 
+    void ADD_MOVE(const int& pic, const int& pos, const int& target)
     {
-        MOVE_LOG.push_back({pic, pos, target});
+        MOVE_LOG[++move_track] = {pic, pos, target};
     }
 
-    void SHOW_MOVE_LOG() 
+    void SHOW_MOVE_LOG()
     {
-        for (int i = 0; i < MOVE_LOG.size(); i++) 
+        for (int i = 0; i <= move_track; i++)
         {
-            for (int j = 0; j < MOVE_LOG[i].size(); j++)
-            {
-                std::cout << MOVE_LOG[i][j] << "    ";
-            }
-            std::cout << "\n";
+            std::cout << MOVE_LOG[i].piece << "  |  " <<
+                MOVE_LOG[i].pos << "  |  " <<
+                MOVE_LOG[i].target << std::endl;
         }
     }
 
-    bool MAKE_MOVE(int pos, int target) 
+    const bool CHECK_TURN(const int& pos)
     {
-        if (BOARD[pos] != PIECES::EMPTY && target != PIECES::OFF) 
+        if (white_move)
         {
-            if (BOARD[pos] == PIECES::W_KING && 
-                (pos == POS::E1 || pos == POS::E8))
-            {
-                if (VALID_CASTLE(pos, target))
-                {
-                    ADD_MOVE(BOARD[pos], pos, target);
-                    PIECE_MOVE(pos, target);
-                }
-            }
-            else {
+            if (BOARD[pos] >= PIECES::W_PAWN &&
+                BOARD[pos] <= PIECES::W_KING)
+                return 1;
+            else return 0;
+        }
+        else
+        {
+            if (BOARD[pos] >= PIECES::B_PAWN &&
+                BOARD[pos] <= PIECES::B_KING)
+                return 1;
+            else return 0;
+        }
+    }
 
-                ADD_MOVE(BOARD[pos], pos, target);
-                PIECE_MOVE(pos, target);
-                white_move = !white_move;
+    bool MAKE_MOVE(int pos, int target)
+    {
+        if (BOARD[pos] != PIECES::EMPTY && target != PIECES::OFF)
+        {
+            //if (BOARD[pos] == PIECES::W_KING &&
+            //    (pos == POS::E1 || pos == POS::E8))
+            //{
+            //    if (VALID_CASTLE(pos, target))
+            //    {
+            //        UPDATE_MOVE(pos, target);
+            //        return true;
+            //    }
+            //    else
+            //    {
+            //        std::cout << "Invalid." << std::endl;
+            //        return false;
+            //    }
+            //}
+            {
+
+                UPDATE_MOVE(pos, target);
                 return 1;
             }
         }
-        else return 0;
+        else
+        {
+            std::cout << "Invalid move.";
+            return false;
+        }
     }
 
-    virtual bool VALID_CASTLE(const int& pos, const int& target) {}
+    //virtual bool VALID_CASTLE(const int& pos, const int& target) = 0;
 };
 
-class CASTLE : public CHESS_BOARD 
-{
-    bool VALID_CASTLE(const int& pos, const int& target) override
-    {
-        // King side castling...
-        if ((pos == POS::E1 && target == POS::G1) ||
-            (pos == POS::E8 && target == POS::G8))
-        {
-            if (CASTLE_KINGSIDE(pos, target))
-                return 0;
-        }
-
-    }
-
-    bool CASTLE_KINGSIDE (const int& pos, const int& target)
-    {
-        // check if the king or the rook has ever moved
-        if (ISMOVE(pos) || 
-            ISMOVE((white_move) ? POS::H1 : POS::H8)) 
-            return 0;
-
-        // check if there exists any pieces between them
-        if (PIECE_EXISTS_BTW(pos, 1))
-            return 0;
-
-        // check if any opponent piece have access on the king squares
-        // yet to implement
-
-        return 1;
-    }
-
-    bool ISMOVE(const int& pos)
-    {
-        for (const auto& val: MOVE_LOG)
-        {
-            if (pos == val[1] || pos == val[2])
-                return 1;
-        }
-        return 0;
-    }
-
-    bool PIECE_EXISTS_BTW(const int& pos, const bool &side)
-    {
-        int it = (side) ? 3 : 4;
-        for (int i = 1; i < it; i++)
-        {
-            if (side)
-            {
-                if (BOARD[pos + i] != PIECES::EMPTY)
-                    return 1;
-            }
-            else
-            {
-                if (BOARD[pos - i] != PIECES::EMPTY)
-                    return 1;
-            }
-        }
-    }
-};
+//class CASTLE : public CHESS_BOARD 
+//{
+//public:
+//    bool VALID_CASTLE(const int& pos, const int& target) override
+//    {
+//        // King side castling...
+//        if ((pos == POS::E1 && target == POS::G1) ||
+//            (pos == POS::E8 && target == POS::G8))
+//        {
+//            return CASTLE_KINGSIDE(pos, target);
+//        }
+//        else return false;
+//    }
+//
+//private:
+//    bool CASTLE_KINGSIDE (const int& pos, const int& target)
+//    {
+//        // check if the king or the rook has ever moved
+//        if (ISMOVE(pos) || 
+//            ISMOVE((white_move) ? POS::H1 : POS::H8)) 
+//            return 0;
+//
+//        // check if there exists any pieces between them
+//        if (PIECE_EXISTS_BTW(pos, 1))
+//            return 0;
+//
+//        // check if any opponent piece have access on the king squares
+//        // yet to implement
+//
+//        return 1;
+//    }
+//
+//    bool ISMOVE(const int& pos)
+//    {
+//        for (int i = 0; i <= move_track; i++)
+//        {
+//            if (pos == MOVE_LOG[i].pos || 
+//                pos == MOVE_LOG[i].target)
+//                return 1;
+//        }
+//
+//        //for (const auto& val: MOVE_LOG)
+//        //{
+//        //    if (pos == val[1] || pos == val[2])
+//        //        return 1;
+//        //}
+//        return 0;
+//    }
+//
+//    bool PIECE_EXISTS_BTW(const int& pos, const bool &side)
+//    {
+//        int it = (side) ? 3 : 4;
+//        for (int i = 1; i < it; i++)
+//        {
+//            if (side)
+//            {
+//                if (BOARD[pos + i] != PIECES::EMPTY)
+//                    return true;
+//            }
+//            else
+//            {
+//                if (BOARD[pos - i] != PIECES::EMPTY)
+//                    return true;
+//            }
+//        }
+//        return false;
+//    }
+//};

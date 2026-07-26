@@ -35,3 +35,9 @@ namespace POS {
 		H1 = 98, H2 = 88, H3 = 78, H4 = 68, H5 = 58, H6 = 48, H7 = 38, H8 = 28,
 	};
 }
+
+struct Move {
+	int piece;
+	int pos;
+	int target;
+};
