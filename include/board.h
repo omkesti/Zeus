@@ -3,17 +3,14 @@
 // built-in
 #include <iostream>
 #include <vector>
-#include <regex>
 
 // defined
 #include "types.h"
 
-std::regex VALID_POS("^[A-H][1-8]$");
-
 class CHESS_BOARD
 {
 private:
-    void PIECE_MOVE(const int& pos, const int& target)
+    void PIECE_MOVE(int pos, int target)
     {
         BOARD[target] = BOARD[pos];
         BOARD[pos] = PIECES::EMPTY;
@@ -42,11 +39,28 @@ private:
         }
     }
 
-    void UPDATE_MOVE(const int& pos, const int& target)
+    void UPDATE_MOVE(int pos, int target)
     {
         ADD_MOVE(BOARD[pos], pos, target);
         PIECE_MOVE(pos, target);
         white_move = !white_move;
+    }
+
+    void CASTLING_MOVE_UPDATE(int pos)
+    {
+        if (!W_KING && BOARD[pos] == PIECES::W_KING)
+            W_KING = true;
+        else if (!W_ROOK && BOARD[pos] == PIECES::W_ROOK)
+            W_ROOK = true;
+        else if (!B_KING && BOARD[pos] == PIECES::B_KING)
+            B_KING = true;
+        else if (!B_ROOK && BOARD[pos] == PIECES::B_ROOK)
+            B_ROOK = true;
+    }
+
+    void INVALID()
+    {
+        std::cout << "\nInvalid Move Played.\n";
     }
 
 protected:
@@ -115,6 +129,10 @@ protected:
     int move_track = -1;
 
     bool white_move = true;
+    bool W_KING = false;
+    bool W_ROOK = false;
+    bool B_KING = false;
+    bool B_ROOK = false;
 
 public:
     void SHOW_BOARD() {
@@ -137,7 +155,7 @@ public:
         std::cout << "    a b c d e f g h\n";
     }
 
-    void ADD_MOVE(const int& pic, const int& pos, const int& target)
+    void ADD_MOVE(int pic, int pos, int target)
     {
         MOVE_LOG[++move_track] = {pic, pos, target};
     }
@@ -152,7 +170,7 @@ public:
         }
     }
 
-    const bool CHECK_TURN(const int& pos)
+    bool CHECK_TURN(int pos)
     {
         if (white_move)
         {
@@ -172,7 +190,9 @@ public:
 
     bool MAKE_MOVE(int pos, int target)
     {
-        if (BOARD[pos] != PIECES::EMPTY && target != PIECES::OFF)
+        if (CHECK_TURN(pos) &&
+            BOARD[pos] != PIECES::EMPTY && 
+            target != PIECES::OFF)
         {
             //if (BOARD[pos] == PIECES::W_KING &&
             //    (pos == POS::E1 || pos == POS::E8))
@@ -188,20 +208,17 @@ public:
             //        return false;
             //    }
             //}
-            {
-
-                UPDATE_MOVE(pos, target);
-                return 1;
-            }
+            
+            CASTLING_MOVE_UPDATE(pos);
+            UPDATE_MOVE(pos, target);
+            return 1;
         }
         else
         {
-            std::cout << "Invalid move.";
+            INVALID();
             return false;
         }
     }
-
-    //virtual bool VALID_CASTLE(const int& pos, const int& target) = 0;
 };
 
 //class CASTLE : public CHESS_BOARD 
