@@ -171,6 +171,11 @@ private:
     }
 
 public:
+
+    const int* GET_BOARD() 
+    {
+        return BOARD;
+    }
     
     void SHOW_BOARD() {
         std::cout << "  +-----------------+\n";
@@ -232,6 +237,11 @@ public:
             INVALID();
             return false;
         }
+    }
+
+    bool GET_TURN()
+    {
+        return white_move;
     }
 };
 

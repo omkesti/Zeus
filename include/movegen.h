@@ -13,9 +13,55 @@ private:
 	Move ALL_MOVES[256];
 	int MOVES_track = -1;
 
+	void GENERATE_ROOK(const int POS)
+	{
+		CHECK_STRAIGHT(POS);
+	}
+
+	void CHECK_STRAIGHT(const int POS)
+	{
+		FORWARD(POS);
+		//BACKWARD(POS);
+		//LEFT(POS);
+		//RIGHT(POS);
+	}
+
+	void FORWARD(const int POS)
+	{
+		bool flag = false;
+		for (int i = 1; flag == true; i++)
+		{
+			MOVE_CHECK(POS + (10*i));
+		}
+	}
+
+	bool MOVE_CHECK(const int POS)
+	{
+		
+	}
+
 public:
 
-	
+	void GENERATE_ALL(const int* BOARD, const bool TURN)
+	{
+		// TURN holds bool value
+		// TURN = 1 ----- White move
+		// TURN = 0 ----- Black move
+
+		for (int POS = 21; POS < 99; POS++)
+		{
+			if (TURN)
+			{
+				if (BOARD[POS] >= 1 && BOARD[POS] <= 6)
+				{
+					switch (BOARD[POS])
+					{
+					case 4: GENERATE_ROOK(POS);
+					}
+				}
+			}
+		}
+	}
 	
 	
 	
