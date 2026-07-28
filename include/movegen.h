@@ -34,6 +34,12 @@ private:
 		CHECK_DIAGONAL(POS);
 	}
 
+	void GENERATE_QUEEN(const int POS)
+	{
+		CHECK_STRAIGHT(POS);
+		CHECK_DIAGONAL(POS);
+	}
+
 	// Infinite scoped pieces going straight...
 	void CHECK_STRAIGHT(const int POS)
 	{
@@ -186,6 +192,7 @@ public:
 					break;
 				case 4: GENERATE_ROOK(POS);
 					break;
+				case 5: GENERATE_QUEEN(POS);
 				}
 			}
 			else
@@ -195,6 +202,8 @@ public:
 				case 9: GENERATE_BISHOP(POS);
 					break;
 				case 10: GENERATE_ROOK(POS);
+					break;
+				case 11: GENERATE_QUEEN(POS);
 					break;
 				}
 			}
