@@ -31,7 +31,7 @@ private:
 
 	void GENERATE_BISHOP(const int POS)
 	{
-
+		CHECK_DIAGONAL(POS);
 	}
 
 	// Infinite scoped pieces going straight...
@@ -84,8 +84,55 @@ private:
 	}
 
 	// Infinite scoped pieces going diagonal
-	
+	void CHECK_DIAGONAL(const int POS)
+	{
+		FORWARD_LEFT(POS);
+		FORWARD_RIGHT(POS);
+		BACKWARD_RIGHT(POS);
+		BACKWARD_LEFT(POS);
+	}
 
+	void FORWARD_LEFT(const int POS)
+	{
+		bool flag = false;
+		for (int i = 1; flag == false; i++)
+		{
+			if (MOVE_CHECK(POS, (POS - (10 * i)) - i))
+				flag = true;
+		}
+	}
+
+	void FORWARD_RIGHT(const int POS)
+	{
+		bool flag = false;
+		for (int i = 1; flag == false; i++)
+		{
+			if (MOVE_CHECK(POS, (POS - (10 * i)) + i))
+				flag = true;
+		}
+	}
+
+	void BACKWARD_RIGHT(const int POS)
+	{
+		bool flag = false;
+		for (int i = 1; flag == false; i++)
+		{
+			if (MOVE_CHECK(POS, (POS + (10 * i)) + i))
+				flag = true;
+		}
+	}
+
+	void BACKWARD_LEFT(const int POS)
+	{
+		bool flag = false;
+		for (int i = 1; flag == false; i++)
+		{
+			if (MOVE_CHECK(POS, (POS + (10 * i)) - i))
+				flag = true;
+		}
+	}
+
+	// common functions
 	bool MOVE_CHECK(const int to, const int POS)
 	{
 		if (BOARD[POS] == PIECES::OFF)
@@ -130,19 +177,28 @@ public:
 
 		for (int POS = 21; POS < 99; POS++)
 		{
+			if (BOARD[POS] == PIECES::EMPTY) continue;
 			if (TURN)
 			{
-				if (BOARD[POS] >= 1 && BOARD[POS] <= 6)
+				switch (BOARD[POS])
 				{
-					switch (BOARD[POS])
-					{
-					case 3: GENERATE_BISHOP(POS);
-						break;
-					case 4: GENERATE_ROOK(POS);
-						break;
-					}
+				case 3: GENERATE_BISHOP(POS);
+					break;
+				case 4: GENERATE_ROOK(POS);
+					break;
 				}
 			}
+			else
+			{
+				switch (BOARD[POS])
+				{
+				case 9: GENERATE_BISHOP(POS);
+					break;
+				case 10: GENERATE_ROOK(POS);
+					break;
+				}
+			}
+			
 		}
 	}
 	
@@ -150,7 +206,7 @@ public:
 	{
 		for (int i = 0; i <= MOVES_track; i++)
 		{
-			std::cout << ALL_MOVES[0].piece << "  |  " <<
+			std::cout << ALL_MOVES[i].piece << "  |  " <<
 				ALL_MOVES[i].pos << "  |  " <<
 				ALL_MOVES[i].target << std:: endl;
 		}
