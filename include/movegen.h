@@ -10,9 +10,19 @@
 class MOVE_GENERATOR {
 private:
 	
+	const int* BOARD;
+	bool wTURN = true;
+	
 	Move ALL_MOVES[256];
 	int MOVES_track = -1;
 
+	bool isWhite(const int POS)
+	{
+		if (BOARD[POS] >= 1 && BOARD[POS] <= 6)
+			return true;
+		else return false;
+	}
+	
 	void GENERATE_ROOK(const int POS)
 	{
 		CHECK_STRAIGHT(POS);
@@ -29,24 +39,60 @@ private:
 	void FORWARD(const int POS)
 	{
 		bool flag = false;
-		for (int i = 1; flag == true; i++)
+		for (int i = 1; flag == false; i++)
 		{
-			MOVE_CHECK(POS + (10*i));
+			if (MOVE_CHECK(POS, POS - (10 * i)))
+				flag = true;
 		}
 	}
 
-	bool MOVE_CHECK(const int POS)
+	bool MOVE_CHECK(const int to, const int POS)
 	{
-		
+		if (BOARD[POS] == PIECES::OFF)
+		{
+			return true;
+		}
+		else if (BOARD[POS] == PIECES::EMPTY)
+		{
+			ADD_MOVE(to, POS);
+			return false;
+		}
+		else if ((wTURN) ? isWhite(POS) : !isWhite(POS))
+		{
+			return true;
+		}
+		else if ((wTURN) ? !isWhite(POS) : isWhite(POS))
+		{
+			ADD_MOVE(to, POS);
+			return true;
+		}
+		//else
+		//{
+		//	ADD_MOVE(to, POS);
+		//	return false;
+		//}
+	}
+
+	void ADD_MOVE(const int to, const int POS)
+	{
+		ALL_MOVES[++MOVES_track] = { BOARD[to], to, POS };
 	}
 
 public:
 
-	void GENERATE_ALL(const int* BOARD, const bool TURN)
+	MOVE_GENERATOR(const int* board)
+	{
+		BOARD = board;
+	}
+
+	void GENERATE_ALL(const int* board, const bool TURN)
 	{
 		// TURN holds bool value
 		// TURN = 1 ----- White move
 		// TURN = 0 ----- Black move
+
+		//BOARD = board;
+		wTURN = TURN;
 
 		for (int POS = 21; POS < 99; POS++)
 		{
@@ -57,13 +103,22 @@ public:
 					switch (BOARD[POS])
 					{
 					case 4: GENERATE_ROOK(POS);
+						break;
 					}
 				}
 			}
 		}
 	}
 	
-	
+	void SHOW_ALLMOVES()
+	{
+		for (int i = 0; i <= MOVES_track; i++)
+		{
+			std::cout << ALL_MOVES[0].piece << "  |  " <<
+				ALL_MOVES[i].pos << "  |  " <<
+				ALL_MOVES[i].target << std:: endl;
+		}
+	}
 	
 	
 	
