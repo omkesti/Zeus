@@ -23,17 +23,24 @@ private:
 		else return false;
 	}
 	
+	// Pieces
 	void GENERATE_ROOK(const int POS)
 	{
 		CHECK_STRAIGHT(POS);
 	}
 
+	void GENERATE_BISHOP(const int POS)
+	{
+
+	}
+
+	// Infinite scoped pieces going straight...
 	void CHECK_STRAIGHT(const int POS)
 	{
 		FORWARD(POS);
-		//BACKWARD(POS);
-		//LEFT(POS);
-		//RIGHT(POS);
+		BACKWARD(POS);
+		LEFT(POS);
+		RIGHT(POS);
 	}
 
 	void FORWARD(const int POS)
@@ -45,6 +52,39 @@ private:
 				flag = true;
 		}
 	}
+
+	void BACKWARD(const int POS)
+	{
+		bool flag = false;
+		for (int i = 1; flag == false; i++)
+		{
+			if (MOVE_CHECK(POS, POS + (10 * i)))
+				flag = true;
+		}
+	}
+
+	void LEFT(const int POS)
+	{
+		bool flag = false;
+		for (int i = 1; flag == false; i++)
+		{
+			if (MOVE_CHECK(POS, POS - i))
+				flag = true;
+		}
+	}
+
+	void RIGHT(const int POS)
+	{
+		bool flag = false;
+		for (int i = 1; flag == false; i++)
+		{
+			if (MOVE_CHECK(POS, POS + i))
+				flag = true;
+		}
+	}
+
+	// Infinite scoped pieces going diagonal
+	
 
 	bool MOVE_CHECK(const int to, const int POS)
 	{
@@ -66,11 +106,6 @@ private:
 			ADD_MOVE(to, POS);
 			return true;
 		}
-		//else
-		//{
-		//	ADD_MOVE(to, POS);
-		//	return false;
-		//}
 	}
 
 	void ADD_MOVE(const int to, const int POS)
@@ -91,7 +126,6 @@ public:
 		// TURN = 1 ----- White move
 		// TURN = 0 ----- Black move
 
-		//BOARD = board;
 		wTURN = TURN;
 
 		for (int POS = 21; POS < 99; POS++)
@@ -102,6 +136,8 @@ public:
 				{
 					switch (BOARD[POS])
 					{
+					case 3: GENERATE_BISHOP(POS);
+						break;
 					case 4: GENERATE_ROOK(POS);
 						break;
 					}
