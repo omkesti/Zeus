@@ -82,6 +82,8 @@ private:
     bool blackking_side = false;
     bool blackqueen_side = false;
 
+    bool VALID_CASTLE_BOOLS[4] = { whiteking_side, whitequeen_side, blackking_side, blackqueen_side };
+
     void PIECE_MOVE(int pos, int target)
     {
         BOARD[target] = BOARD[pos];
@@ -242,6 +244,11 @@ public:
     bool GET_TURN()
     {
         return white_move;
+    }
+    
+    const bool* GET_CASTLE_BOOLS()
+    {
+        return VALID_CASTLE_BOOLS;
     }
 };
 

@@ -9,12 +9,15 @@
 
 class MOVE_GENERATOR {
 private:
-	
+
 	const int* BOARD;
 	bool wTURN = true;
-	
+	const bool* CASTLE_BOOLS;
+
 	Move ALL_MOVES[256];
 	int MOVES_track = -1;
+
+	int Direct[4] = { -10, 1, 10, -1 };
 
 	bool isWhite(const int POS)
 	{
@@ -22,7 +25,7 @@ private:
 			return true;
 		else return false;
 	}
-	
+
 	// Pieces
 	void GENERATE_ROOK(const int POS)
 	{
@@ -38,6 +41,33 @@ private:
 	{
 		CHECK_STRAIGHT(POS);
 		CHECK_DIAGONAL(POS);
+	}
+
+	void GENERATE_PAWN(const int POS)
+	{
+		// Check piece at starting position
+		if (wTURN)
+		{
+			if (POS >= 81 && POS <= 88)
+				PAWN_BLOCK_CHECK(POS, 2);
+			else
+				PAWN_BLOCK_CHECK(POS, 1);
+		}
+		else
+		{
+			if (POS >= 31 && POS <= 38)
+				PAWN_BLOCK_CHECK(POS, 2);
+			else
+				PAWN_BLOCK_CHECK(POS, 1);
+		}
+
+		// Check attack
+		CHECK_PAWN_ATTACK(POS);
+	}
+
+	void GENERATE_KING(const int POS)
+	{
+		CHECK_CASTLING(POS);
 	}
 
 	// Infinite scoped pieces going straight...
@@ -166,11 +196,45 @@ private:
 		ALL_MOVES[++MOVES_track] = { BOARD[to], to, POS };
 	}
 
+	// castling checking functions
+	void CHECK_CASTLING(const int& POS)
+	{
+
+	}
+
+
+	// Pawn Functions
+	void PAWN_BLOCK_CHECK(int POS, int steps)
+	{
+		int dir = (wTURN) ? Direct[0] : Direct[2];
+		for (int i = 1; i <= steps; i++)
+		{
+			if (BOARD[POS + dir] == PIECES::EMPTY)
+				ADD_MOVE(POS, POS + (i * dir));
+			else
+				break;
+		}
+	}
+
+	void CHECK_PAWN_ATTACK(const int POS)
+	{
+		int alpha = (wTURN) ? Direct[0] + Direct[1] : Direct[2] + Direct[1];
+		int beta = (wTURN) ? Direct[0] + Direct[3] : Direct[2] + Direct[3];
+
+		if (((wTURN) ? !isWhite(POS + alpha) : isWhite(POS + alpha)) && 
+			BOARD[POS + alpha] != PIECES::EMPTY)
+			ADD_MOVE(POS, POS + alpha);
+		if (((wTURN) ? !isWhite(POS + beta) : isWhite(POS + beta)) &&
+			BOARD[POS + alpha] != PIECES::EMPTY)
+			ADD_MOVE(POS, POS + beta);
+	}
+
 public:
 
-	MOVE_GENERATOR(const int* board)
+	MOVE_GENERATOR(const int* board, const bool* valid_bools)
 	{
 		BOARD = board;
+		CASTLE_BOOLS = valid_bools;
 	}
 
 	void GENERATE_ALL(const int* board, const bool TURN)
@@ -188,44 +252,49 @@ public:
 			{
 				switch (BOARD[POS])
 				{
-				case 3: GENERATE_BISHOP(POS);
+				case PIECES::W_PAWN:GENERATE_PAWN(POS);
 					break;
-				case 4: GENERATE_ROOK(POS);
+				case PIECES::W_BISHOP: GENERATE_BISHOP(POS);
 					break;
-				case 5: GENERATE_QUEEN(POS);
+				case PIECES::W_ROOK: GENERATE_ROOK(POS);
+					break;
+				case PIECES::W_QUEEN: GENERATE_QUEEN(POS);
 				}
 			}
 			else
 			{
 				switch (BOARD[POS])
 				{
-				case 9: GENERATE_BISHOP(POS);
+				case PIECES::B_PAWN: GENERATE_PAWN(POS);
 					break;
-				case 10: GENERATE_ROOK(POS);
+				case PIECES::B_BISHOP: GENERATE_BISHOP(POS);
 					break;
-				case 11: GENERATE_QUEEN(POS);
+				case PIECES::B_ROOK: GENERATE_ROOK(POS);
+					break;
+				case PIECES::B_QUEEN: GENERATE_QUEEN(POS);
 					break;
 				}
 			}
-			
+
 		}
 	}
-	
+
 	void SHOW_ALLMOVES()
 	{
+		std::cout << "\nPiece | From | To\n";
 		for (int i = 0; i <= MOVES_track; i++)
 		{
 			std::cout << ALL_MOVES[i].piece << "  |  " <<
 				ALL_MOVES[i].pos << "  |  " <<
-				ALL_MOVES[i].target << std:: endl;
+				ALL_MOVES[i].target << std::endl;
 		}
 	}
-	
-	
-	
-	
-	
-	
+
+
+
+
+
+
 	
 //    bool VALID_CASTLE(const int& pos, const int& target) override
 //    {
