@@ -17,6 +17,9 @@ private:
 	Move ALL_MOVES[256];
 	int MOVES_track = -1;
 
+	Move* MOVE_LOG;
+	int* move_tracker;
+
 	int Direct[4] = { -10, 1, 10, -1 };
 
 	bool isWhite(const int POS)
@@ -60,6 +63,9 @@ private:
 			else
 				PAWN_BLOCK_CHECK(POS, 1);
 		}
+
+		// Check En pesant
+		CHECK_enPesant(POS);
 
 		// Check attack
 		CHECK_PAWN_ATTACK(POS);
@@ -229,12 +235,55 @@ private:
 			ADD_MOVE(POS, POS + beta);
 	}
 
+	void CHECK_enPesant(const int POS)
+	{
+		// 1. check if the piece is on the desired square
+		// 2. check if opp. pawn on left/right
+		// 3. check if opp. played that latest move
+		// 4. check if the attacking squares are empty
+		// 5. kill the opp. pawn
+
+
+		if (isWhite(POS))
+		{
+			if (POS >= 51 && POS <= 58)
+			{
+				CHECK_OPP_PAWN(POS);
+			}
+		}
+		else
+		{
+			if (POS >= 61 && POS <= 68)
+			{
+
+			}
+		}
+	}
+
+	void CHECK_OPP_PAWN(const int POS)
+	{
+		int left = Direct[3];
+		int right = Direct[1];
+
+		if ((wTURN) ? !isWhite(POS + left) : isWhite(POS + left))
+		{
+			int alpha = (wTURN) ? left + Direct[0] : left + Direct[2];
+
+			if (BOARD[POS + alpha] == PIECES::EMPTY)
+			{
+				//CHECK_LAST_PAWNMOVE(POS)
+			}
+		}
+	}
+
 public:
 
-	MOVE_GENERATOR(const int* board, const bool* valid_bools)
+	MOVE_GENERATOR(const int* board, const bool* valid_bools, Move_log* move_get)
 	{
 		BOARD = board;
 		CASTLE_BOOLS = valid_bools;
+		MOVE_LOG = move_get->MOVE_LOG;
+		move_tracker = move_get->tracker;
 	}
 
 	void GENERATE_ALL(const int* board, const bool TURN)

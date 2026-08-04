@@ -250,6 +250,11 @@ public:
     {
         return VALID_CASTLE_BOOLS;
     }
+
+    Move_log* GET_MOVE_LOG()
+    {
+        Move_log Move_log_getter = { MOVE_LOG, &move_track };
+    }
 };
 
 //class CASTLE : public CHESS_BOARD 

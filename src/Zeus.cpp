@@ -45,7 +45,7 @@ int main()
 
 	//CHESS.SHOW_BOARD();
 
-	//CHESS.SHOW_MOVE_LOG();
-	GEN.SHOW_ALLMOVES();
+	CHESS.SHOW_MOVE_LOG();
+	//GEN.SHOW_ALLMOVES();
 	return 0;
 }

@@ -41,3 +41,8 @@ struct Move {
 	int pos;
 	int target;
 };
+
+struct Move_log {
+	Move* MOVE_LOG;
+	int* tracker;
+};
