@@ -74,6 +74,7 @@ private:
 
     Move MOVE_LOG[512];
     int move_track = -1;
+    Move_log Move_log_getter = { MOVE_LOG, &move_track };
 
     bool white_move = true;
 
@@ -201,6 +202,9 @@ public:
 
     void SHOW_MOVE_LOG()
     {
+        std::cout << "\n---- Move Log ----";
+        std::cout << "\nPiece - From - To\n";
+
         for (int i = 0; i <= move_track; i++)
         {
             std::cout << MOVE_LOG[i].piece << "  |  " <<
@@ -253,7 +257,7 @@ public:
 
     Move_log* GET_MOVE_LOG()
     {
-        Move_log Move_log_getter = { MOVE_LOG, &move_track };
+        return &Move_log_getter;
     }
 };
 

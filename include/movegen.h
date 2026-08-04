@@ -17,8 +17,8 @@ private:
 	Move ALL_MOVES[256];
 	int MOVES_track = -1;
 
-	Move* MOVE_LOG;
-	int* move_tracker;
+	const Move* ALLMOVE_LOG;
+	const int* movelog_tracker;
 
 	int Direct[4] = { -10, 1, 10, -1 };
 
@@ -243,7 +243,6 @@ private:
 		// 4. check if the attacking squares are empty
 		// 5. kill the opp. pawn
 
-
 		if (isWhite(POS))
 		{
 			if (POS >= 51 && POS <= 58)
@@ -255,7 +254,7 @@ private:
 		{
 			if (POS >= 61 && POS <= 68)
 			{
-
+				CHECK_OPP_PAWN(POS);
 			}
 		}
 	}
@@ -269,11 +268,33 @@ private:
 		{
 			int alpha = (wTURN) ? left + Direct[0] : left + Direct[2];
 
-			if (BOARD[POS + alpha] == PIECES::EMPTY)
-			{
-				//CHECK_LAST_PAWNMOVE(POS)
-			}
+				if (CHECK_LAST_PAWNMOVE(POS + left))
+					ADD_MOVE(POS, POS + alpha);
 		}
+		else if ((wTURN) ? !isWhite(POS + right) : isWhite(POS + right))
+		{
+			int beta = (wTURN) ? right + Direct[0] : right + Direct[2];
+
+				if (CHECK_LAST_PAWNMOVE(POS + right))
+					ADD_MOVE(POS, POS + beta);
+		}
+	}
+
+	bool CHECK_LAST_PAWNMOVE(const int POS)
+	{
+		if (wTURN)
+		{
+			if ((ALLMOVE_LOG[*movelog_tracker].pos >= 31 && ALLMOVE_LOG[*movelog_tracker].pos <= 38) &&
+				(ALLMOVE_LOG[*movelog_tracker].target == POS))
+				return true;
+		}
+		else
+		{
+			if ((ALLMOVE_LOG[*movelog_tracker].pos >= 81 && ALLMOVE_LOG[*movelog_tracker].pos <= 88) &&
+				(ALLMOVE_LOG[*movelog_tracker].target == POS))
+				return true;
+		}
+		return false;
 	}
 
 public:
@@ -282,8 +303,8 @@ public:
 	{
 		BOARD = board;
 		CASTLE_BOOLS = valid_bools;
-		MOVE_LOG = move_get->MOVE_LOG;
-		move_tracker = move_get->tracker;
+		ALLMOVE_LOG = move_get->MOVE_LOG;
+		movelog_tracker = move_get->tracker;
 	}
 
 	void GENERATE_ALL(const int* board, const bool TURN)
@@ -324,13 +345,13 @@ public:
 					break;
 				}
 			}
-
 		}
 	}
 
 	void SHOW_ALLMOVES()
 	{
-		std::cout << "\nPiece | From | To\n";
+		std::cout << "\n---- Move Gen Log ----";
+		std::cout << "\nPiece - From - To\n";
 		for (int i = 0; i <= MOVES_track; i++)
 		{
 			std::cout << ALL_MOVES[i].piece << "  |  " <<
