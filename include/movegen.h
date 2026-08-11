@@ -13,9 +13,13 @@ private:
 	const int* BOARD;
 	bool wTURN = true;
 	const bool* CASTLE_BOOLS;
+	bool isCHECK = false;
 
 	Move ALL_MOVES[256];
 	int MOVES_track = -1;
+
+	Move Prev_MOVES[256];
+	int prev_MOVE_track = -1;
 
 	const Move* ALLMOVE_LOG;
 	const int* movelog_tracker;
@@ -32,18 +36,33 @@ private:
 	// Pieces
 	void GENERATE_ROOK(const int POS)
 	{
-		CHECK_STRAIGHT(POS);
+		FORWARD(POS);
+		BACKWARD(POS);
+		LEFT(POS);
+		RIGHT(POS);
 	}
 
 	void GENERATE_BISHOP(const int POS)
 	{
-		CHECK_DIAGONAL(POS);
+		FORWARD_LEFT(POS);
+		FORWARD_RIGHT(POS);
+		BACKWARD_RIGHT(POS);
+		BACKWARD_LEFT(POS);
 	}
 
 	void GENERATE_QUEEN(const int POS)
 	{
-		CHECK_STRAIGHT(POS);
-		CHECK_DIAGONAL(POS);
+		// Straight
+		FORWARD(POS);
+		BACKWARD(POS);
+		LEFT(POS);
+		RIGHT(POS);
+
+		// Diagonal
+		FORWARD_LEFT(POS);
+		FORWARD_RIGHT(POS);
+		BACKWARD_RIGHT(POS);
+		BACKWARD_LEFT(POS);
 	}
 
 	void GENERATE_PAWN(const int POS)
@@ -71,20 +90,27 @@ private:
 		CHECK_PAWN_ATTACK(POS);
 	}
 
+
+	void GENERATE_KNIGHT(const int POS)
+	{
+		VERTICAL_KN(POS);
+		HORIZONTAL_KN(POS);
+	}
+
 	void GENERATE_KING(const int POS)
 	{
-		CHECK_CASTLING(POS);
+		// castling moves
+		if ((wTURN) ? CASTLE_BOOLS[0] : CASTLE_BOOLS[2])
+			KING_SIDE_CASTLING(POS);
+		
+		if ((wTURN) ? CASTLE_BOOLS[1] : CASTLE_BOOLS[3])
+			QUEEN_SIDE_CASTLING(POS);
+
+		// Moves
+
 	}
 
 	// Infinite scoped pieces going straight...
-	void CHECK_STRAIGHT(const int POS)
-	{
-		FORWARD(POS);
-		BACKWARD(POS);
-		LEFT(POS);
-		RIGHT(POS);
-	}
-
 	void FORWARD(const int POS)
 	{
 		bool flag = false;
@@ -126,14 +152,6 @@ private:
 	}
 
 	// Infinite scoped pieces going diagonal
-	void CHECK_DIAGONAL(const int POS)
-	{
-		FORWARD_LEFT(POS);
-		FORWARD_RIGHT(POS);
-		BACKWARD_RIGHT(POS);
-		BACKWARD_LEFT(POS);
-	}
-
 	void FORWARD_LEFT(const int POS)
 	{
 		bool flag = false;
@@ -197,17 +215,34 @@ private:
 		}
 	}
 
-	void ADD_MOVE(const int to, const int POS)
+	void ADD_MOVE(const int from, const int to)
 	{
-		ALL_MOVES[++MOVES_track] = { BOARD[to], to, POS };
+		ALL_MOVES[++MOVES_track] = { BOARD[from], from, to };
+
+		// Check test...
+		if (BOARD[to] == ((wTURN) ? PIECES::B_KING : PIECES::W_KING))
+			isCHECK = true;
 	}
 
 	// castling checking functions
-	void CHECK_CASTLING(const int& POS)
+	void KING_SIDE_CASTLING(const int POS)
 	{
+		// Check weather other pieces are not in between
+		int dir = Direct[1];
+		for (int i = 1; i <= 2; i++)
+		{
+			if (BOARD[POS + dir] != PIECES::EMPTY)
+				return;
+		}
+
+		// Check weather opp piece isnt attacking
 
 	}
 
+	void QUEEN_SIDE_CASTLING(const int POS)
+	{
+
+	}
 
 	// Pawn Functions
 	void PAWN_BLOCK_CHECK(int POS, int steps)
@@ -228,10 +263,10 @@ private:
 		int beta = (wTURN) ? Direct[0] + Direct[3] : Direct[2] + Direct[3];
 
 		if (((wTURN) ? !isWhite(POS + alpha) : isWhite(POS + alpha)) && 
-			BOARD[POS + alpha] != PIECES::EMPTY)
+			BOARD[POS + alpha] != PIECES::EMPTY && BOARD[POS + alpha] != PIECES::OFF)
 			ADD_MOVE(POS, POS + alpha);
 		if (((wTURN) ? !isWhite(POS + beta) : isWhite(POS + beta)) &&
-			BOARD[POS + alpha] != PIECES::EMPTY)
+			BOARD[POS + beta] != PIECES::EMPTY && BOARD[POS + beta] != PIECES::OFF)
 			ADD_MOVE(POS, POS + beta);
 	}
 
@@ -297,6 +332,58 @@ private:
 		return false;
 	}
 
+	// Knight functions
+	void VERTICAL_KN(const int POS)
+	{
+		// Top
+		int alpha = 2 * Direct[0] + Direct[1];
+		int beta = 2 * Direct[0] + Direct[3];
+
+		if (KN_MOVE_CHECK(POS + alpha))
+			ADD_MOVE(POS, POS + alpha);
+		if (KN_MOVE_CHECK(POS + beta))
+			ADD_MOVE(POS, POS + beta);
+
+		// Bottom
+		alpha = 2 * Direct[2] + Direct[1];
+		beta = 2 * Direct[2] + Direct[3];
+
+		if (KN_MOVE_CHECK(POS + alpha))
+			ADD_MOVE(POS, POS + alpha);
+		if (KN_MOVE_CHECK(POS + beta))
+			ADD_MOVE(POS, POS + beta);
+	}
+
+	void HORIZONTAL_KN(const int POS)
+	{
+		// left
+		int alpha = 2 * Direct[3] + Direct[0];
+		int beta = 2 * Direct[3] + Direct[2];
+
+		if (KN_MOVE_CHECK(POS + alpha))
+			ADD_MOVE(POS, POS + alpha);
+		if (KN_MOVE_CHECK(POS + beta))
+			ADD_MOVE(POS, POS + beta);
+
+		// Bottom
+		alpha = 2 * Direct[1] + Direct[0];
+		beta = 2 * Direct[1] + Direct[2];
+
+		if (KN_MOVE_CHECK(POS + alpha))
+			ADD_MOVE(POS, POS + alpha);
+		if (KN_MOVE_CHECK(POS + beta))
+			ADD_MOVE(POS, POS + beta);
+	}
+
+	bool KN_MOVE_CHECK(const int POS)
+	{
+		// Empty
+		if ((BOARD[POS] == PIECES::EMPTY ||
+			((wTURN) ? !isWhite(POS) : isWhite(POS))) && BOARD[POS] != PIECES::OFF)
+			return true;
+		else return false;
+	}
+
 public:
 
 	MOVE_GENERATOR(const int* board, const bool* valid_bools, Move_log* move_get)
@@ -315,6 +402,9 @@ public:
 
 		wTURN = TURN;
 
+		// Empty the move store
+		MOVES_track = -1;
+
 		for (int POS = 21; POS < 99; POS++)
 		{
 			if (BOARD[POS] == PIECES::EMPTY) continue;
@@ -322,7 +412,9 @@ public:
 			{
 				switch (BOARD[POS])
 				{
-				case PIECES::W_PAWN:GENERATE_PAWN(POS);
+				case PIECES::W_PAWN: GENERATE_PAWN(POS);
+					break;
+				case PIECES::W_KNIGHT: GENERATE_KNIGHT(POS);
 					break;
 				case PIECES::W_BISHOP: GENERATE_BISHOP(POS);
 					break;
@@ -336,6 +428,8 @@ public:
 				switch (BOARD[POS])
 				{
 				case PIECES::B_PAWN: GENERATE_PAWN(POS);
+					break;
+				case PIECES::B_KNIGHT: GENERATE_KNIGHT(POS);
 					break;
 				case PIECES::B_BISHOP: GENERATE_BISHOP(POS);
 					break;
@@ -362,7 +456,7 @@ public:
 
 
 
-
+	
 
 
 	

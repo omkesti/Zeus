@@ -78,10 +78,10 @@ private:
 
     bool white_move = true;
 
-    bool whiteking_side = false;
-    bool whitequeen_side = false;
-    bool blackking_side = false;
-    bool blackqueen_side = false;
+    bool whiteking_side = true;
+    bool whitequeen_side = true;
+    bool blackking_side = true;
+    bool blackqueen_side = true;
 
     bool VALID_CASTLE_BOOLS[4] = { whiteking_side, whitequeen_side, blackking_side, blackqueen_side };
 
@@ -149,23 +149,23 @@ private:
         if ((!whiteking_side || !whitequeen_side) &&
             BOARD[pos] == PIECES::W_KING)
         {
-            whiteking_side = true;
-            whitequeen_side = true;
+            whiteking_side = false;
+            whitequeen_side = false;
         }
         else if ((!blackking_side || !blackqueen_side) &&
             BOARD[pos] == PIECES::B_KING)
         {
-            blackking_side = true;
-            blackqueen_side = true;
+            blackking_side = false;
+            blackqueen_side = false;
         }
         else if (!whiteking_side && pos == POS::H1)
-            whiteking_side = true;
+            whiteking_side = false;
         else if (!blackking_side && pos == POS::H8)
-            blackking_side = true;
+            blackking_side = false;
         else if (!whitequeen_side && pos == POS::A1)
-            whitequeen_side = true;
+            whitequeen_side = false;
         else if (!blackqueen_side && pos == POS::A8)
-            blackqueen_side = true;
+            blackqueen_side = false;
     }
 
     void INVALID()
