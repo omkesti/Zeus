@@ -238,18 +238,35 @@ private:
 		// Check weather opp piece isnt attacking
 		for (int i = 1; i <= 2; i++)
 		{
-			if (CHECK_ATTACK(POS + i))
+			if (CHECK_ATTACK(POS + dir))
 			{
 				return;
 			}
 		}
 
-		ADD_MOVE(POS, POS + (2 * Direct[1]));
+		ADD_MOVE(POS, POS + (2 * dir));
 	}
 
 	void QUEEN_SIDE_CASTLING(const int POS)
 	{
+		// Check weather other pieces are not in between
+		int dir = Direct[3];
+		for (int i = 1; i <= 3; i++)
+		{
+			if (BOARD[POS + dir] != PIECES::EMPTY)
+				return;
+		}
 
+		// Check weather opp piece isnt attacking
+		for (int i = 1; i <= 3; i++)
+		{
+			if (CHECK_ATTACK(POS + dir))
+			{
+				return;
+			}
+		}
+
+		ADD_MOVE(POS, POS + (2 * dir));
 	}
 
 	// Pawn Functions
