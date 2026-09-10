@@ -1,6 +1,7 @@
 #pragma once
 
 // BUILT in
+#pragma once
 #include <iostream>
 
 // DEFINED
@@ -190,7 +191,6 @@ private:
 				flag = true;
 		}
 	}
-
 
 	// common functions
 	bool MOVE_CHECK(const int to, const int POS)
@@ -397,6 +397,8 @@ private:
 			return true;
 		else if (KNIGHT_CHECK(POS))
 			return true;
+		else if (PAWN_CHECK(POS))
+			return true;
 	}
 
 	//bool CHECK_QUEEN(const int POS)
@@ -425,7 +427,7 @@ private:
 		for (int i = 1; flag == true; i++) 
 		{
 			if (IS_ATTACKER(POS + (Direct[0] * i)) && CHECK_ROOK_OR_QUEEN(POS + (Direct[0] * i)))
-				flag = false;
+				return true;
 		}
 
 		// Backward
@@ -433,7 +435,7 @@ private:
 		for (int i = 1; flag == true; i++)
 		{
 			if (IS_ATTACKER(POS + (Direct[2] * i)) && CHECK_ROOK_OR_QUEEN(POS + (Direct[2] * i)))
-				flag = false;
+				return true;
 		}
 
 		// left
@@ -441,7 +443,7 @@ private:
 		for (int i = 1; flag == true; i++)
 		{
 			if (IS_ATTACKER(POS + (Direct[3] * i)) && CHECK_ROOK_OR_QUEEN(POS + (Direct[3] * i)))
-				flag = false;
+				return true;
 		}
 
 		// right
@@ -449,7 +451,7 @@ private:
 		for (int i = 1; flag == true; i++)
 		{
 			if (IS_ATTACKER(POS + (Direct[1] * i)) && CHECK_ROOK_OR_QUEEN(POS + (Direct[1] * i)))
-				flag = false;
+				return true;
 		}
 
 		// Forward-Left
@@ -457,7 +459,7 @@ private:
 		for (int i = 1; flag == true; i++)
 		{
 			if (IS_ATTACKER((POS - (10 * i)) - i) && CHECK_BISHOP_OR_QUEEN((POS - (10 * i)) - i))
-				flag = false;
+				return true;
 		}
 
 		// Forward-Right
@@ -465,7 +467,7 @@ private:
 		for (int i = 1; flag == true; i++)
 		{
 			if (IS_ATTACKER((POS - (10 * i)) + i) && CHECK_BISHOP_OR_QUEEN((POS - (10 * i)) + i))
-				flag = false;
+				return true;
 		}
 
 		// Backward-Right
@@ -473,7 +475,7 @@ private:
 		for (int i = 1; flag == true; i++)
 		{
 			if (IS_ATTACKER((POS + (10 * i)) + i) && CHECK_BISHOP_OR_QUEEN((POS + (10 * i)) + i))
-				flag = false;
+				return true;
 		}
 
 		// Backward-Left
@@ -481,8 +483,9 @@ private:
 		for (int i = 1; flag == true; i++)
 		{
 			if (IS_ATTACKER((POS + (10 * i)) - i) && CHECK_BISHOP_OR_QUEEN((POS + (10 * i)) - i))
-				flag = false;
+				return true;
 		}
+		return false;
 	}
 
 	bool KNIGHT_CHECK(const int POS)
@@ -516,6 +519,22 @@ private:
 			return true;
 	}
 
+	bool PAWN_CHECK(const int POS)
+	{
+		int alpha = Direct[0] + Direct[1];
+		int beta = Direct[0] + Direct[3];
+
+		if ((IS_ATTACKER(POS + alpha) && CHECK_IFPAWN(POS + alpha)) ||
+			(IS_ATTACKER(POS + beta) && CHECK_IFPAWN(POS + beta)))
+			return true;
+		else return false;
+	}
+
+	bool KING_CHECK(const int POS)
+	{
+
+	}
+
 	// Piece checks
 	bool CHECK_ROOK_OR_QUEEN(int target)
 	{
@@ -527,6 +546,13 @@ private:
 	bool CHECK_BISHOP_OR_QUEEN(int target)
 	{
 		if ((wTURN) ? ((BOARD[target] == PIECES::B_QUEEN) || (BOARD[target] == PIECES::B_BISHOP)) : ((BOARD[target] == PIECES::W_QUEEN) || (BOARD[target] == PIECES::W_BISHOP)))
+			return true;
+		else return false;
+	}
+
+	bool CHECK_IFPAWN(int target)
+	{
+		if ((wTURN) ? (BOARD[target] == PIECES::B_PAWN) : (BOARD[target] == PIECES::W_PAWN))
 			return true;
 		else return false;
 	}
