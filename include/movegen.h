@@ -243,6 +243,8 @@ private:
 				return;
 			}
 		}
+
+		ADD_MOVE(POS, POS + (2 * Direct[1]));
 	}
 
 	void QUEEN_SIDE_CASTLING(const int POS)
@@ -399,6 +401,9 @@ private:
 			return true;
 		else if (PAWN_CHECK(POS))
 			return true;
+		else if (KING_CHECK(POS))
+			return true;
+		else return false;
 	}
 
 	//bool CHECK_QUEEN(const int POS)
@@ -532,7 +537,16 @@ private:
 
 	bool KING_CHECK(const int POS)
 	{
-
+		if ((IS_ATTACKER(POS + Direct[0]) && CHECK_KING(POS + Direct[0])) ||
+			(IS_ATTACKER(POS + Direct[1]) && CHECK_KING(POS + Direct[1])) ||
+			(IS_ATTACKER(POS + Direct[2]) && CHECK_KING(POS + Direct[2])) ||
+			(IS_ATTACKER(POS + Direct[3]) && CHECK_KING(POS + Direct[3])) ||
+			(IS_ATTACKER(POS + (Direct[0] + Direct[1])) && CHECK_KING(POS + (Direct[0] + Direct[1]))) ||
+			(IS_ATTACKER(POS + (Direct[0] + Direct[3])) && CHECK_KING(POS + (Direct[0] + Direct[3]))) ||
+			(IS_ATTACKER(POS + (Direct[2] + Direct[1])) && CHECK_KING(POS + (Direct[2] + Direct[1]))) ||
+			(IS_ATTACKER(POS + (Direct[2] + Direct[3])) && CHECK_KING(POS + (Direct[2] + Direct[3]))))
+			return true;
+		else return false;
 	}
 
 	// Piece checks
@@ -553,6 +567,13 @@ private:
 	bool CHECK_IFPAWN(int target)
 	{
 		if ((wTURN) ? (BOARD[target] == PIECES::B_PAWN) : (BOARD[target] == PIECES::W_PAWN))
+			return true;
+		else return false;
+	}
+
+	bool CHECK_KING(int target)
+	{
+		if ((wTURN) ? (BOARD[target] == PIECES::B_KING) : (BOARD[target] == PIECES::W_KING))
 			return true;
 		else return false;
 	}
