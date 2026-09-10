@@ -90,7 +90,6 @@ private:
 		CHECK_PAWN_ATTACK(POS);
 	}
 
-
 	void GENERATE_KNIGHT(const int POS)
 	{
 		VERTICAL_KN(POS);
@@ -192,6 +191,7 @@ private:
 		}
 	}
 
+
 	// common functions
 	bool MOVE_CHECK(const int to, const int POS)
 	{
@@ -236,7 +236,13 @@ private:
 		}
 
 		// Check weather opp piece isnt attacking
-
+		for (int i = 1; i <= 2; i++)
+		{
+			if (CHECK_ATTACK(POS + i))
+			{
+				return;
+			}
+		}
 	}
 
 	void QUEEN_SIDE_CASTLING(const int POS)
@@ -275,7 +281,6 @@ private:
 		// 1. check if the piece is on the desired square
 		// 2. check if opp. pawn on left/right
 		// 3. check if opp. played that latest move
-		// 4. check if the attacking squares are empty
 		// 5. kill the opp. pawn
 
 		if (isWhite(POS))
@@ -382,6 +387,120 @@ private:
 			((wTURN) ? !isWhite(POS) : isWhite(POS))) && BOARD[POS] != PIECES::OFF)
 			return true;
 		else return false;
+	}
+
+	// Attack Check
+	bool CHECK_ATTACK(const int POS)
+	{
+		//CHECK_QUEEN(POS);
+		if (INFINITE_CHECK(POS))
+			return true;
+		else if (KNIGHT_CHECK(POS))
+			return true;
+	}
+
+	//bool CHECK_QUEEN(const int POS)
+	//{
+	//	// Forward
+	//	for (int i = 1;
+	//		((BOARD[POS + (Direct[0] * i)] != PIECES::OFF) || ((wTURN) ? isWhite(POS + (Direct[0] * i)) )); i++) {
+	//	}
+	//}
+
+	//bool INFINITE_CHECK(int alpha)
+	//{
+	//	for (int i = 1;
+	//		(BOARD[alpha] != PIECES::OFF) && !((wTURN) ? isWhite(alpha) : !isWhite(alpha)); i++)
+	//	{
+	//		// forward
+	//		for (int )
+	//	}
+
+	//}
+
+	bool INFINITE_CHECK(const int POS)
+	{
+		// Forward
+		bool flag = true;
+		for (int i = 1; flag == true; i++) 
+		{
+			if (IS_ATTACKER(POS + (Direct[0] * i)) && CHECK_ROOK_OR_QUEEN(POS + (Direct[0] * i)))
+				flag = false;
+		}
+
+		// Backward
+		flag = true;
+		for (int i = 1; flag == true; i++)
+		{
+			if (IS_ATTACKER(POS + (Direct[2] * i)) && CHECK_ROOK_OR_QUEEN(POS + (Direct[2] * i)))
+				flag = false;
+		}
+
+		// left
+		flag = true;
+		for (int i = 1; flag == true; i++)
+		{
+			if (IS_ATTACKER(POS + (Direct[3] * i)) && CHECK_ROOK_OR_QUEEN(POS + (Direct[3] * i)))
+				flag = false;
+		}
+
+		// right
+		flag = true;
+		for (int i = 1; flag == true; i++)
+		{
+			if (IS_ATTACKER(POS + (Direct[1] * i)) && CHECK_ROOK_OR_QUEEN(POS + (Direct[1] * i)))
+				flag = false;
+		}
+	}
+
+	bool KNIGHT_CHECK(const int POS)
+	{
+		// Top
+		int alpha = 2 * Direct[0] + Direct[1];
+		int beta = 2 * Direct[0] + Direct[3];
+
+		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
+			return true;
+
+		// Bottom
+		alpha = 2 * Direct[2] + Direct[1];
+		beta = 2 * Direct[2] + Direct[3];
+
+		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
+			return true;
+
+		// left
+		int alpha = 2 * Direct[3] + Direct[0];
+		int beta = 2 * Direct[3] + Direct[2];
+
+		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
+			return true;
+
+		// Bottom
+		alpha = 2 * Direct[1] + Direct[0];
+		beta = 2 * Direct[1] + Direct[2];
+
+		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
+			return true;
+	}
+
+	// Piece checks
+	bool CHECK_ROOK_OR_QUEEN(int target)
+	{
+		if ((wTURN) ? ((BOARD[target] == PIECES::B_QUEEN) || (BOARD[target] == PIECES::B_ROOK)) : ((BOARD[target] == PIECES::W_QUEEN) || (BOARD[target] == PIECES::W_ROOK)))
+			return true;
+		else return false;
+	}
+
+	// common attack check functions
+	bool IS_ATTACKER(const int target)
+	{
+		if (BOARD[target] == PIECES::OFF) 
+			return false;
+		else if (BOARD[target] == PIECES::EMPTY) 
+			return false;
+		else if ((wTURN) ? (target == !isWhite(BOARD[target])) : (target == isWhite(BOARD[target])))
+			return true;
 	}
 
 public:
