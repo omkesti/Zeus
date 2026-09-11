@@ -1,12 +1,10 @@
 #pragma once
 
 // BUILT in
-#pragma once
 #include <iostream>
 
 // DEFINED
 #include "types.h"
-#include "board.h"
 
 class MOVE_GENERATOR {
 private:
@@ -14,7 +12,6 @@ private:
 	const int* BOARD;
 	bool wTURN = true;
 	const bool* CASTLE_BOOLS;
-	bool isCHECK = false;
 
 	Move ALL_MOVES[256];
 	int MOVES_track = -1;
@@ -225,14 +222,7 @@ private:
 
 	void ADD_MOVE(const int from, const int to)
 	{
-		// Check test...
-		if (BOARD[to] == ((wTURN) ? PIECES::B_KING : PIECES::W_KING))
-			isCHECK = true;
-		
-		// add moves only if isCHECK == false
-		if (!isCHECK)
-			ALL_MOVES[++MOVES_track] = { BOARD[from], from, to };
-		else return;
+		ALL_MOVES[++MOVES_track] = { BOARD[from], from, to };
 	}
 
 	// castling checking functions
@@ -289,7 +279,7 @@ private:
 		}
 		else if (BOARD[POS] == PIECES::EMPTY)
 		{
-			if (!IS_ATTACKER(POS))
+			//if (!CHECK_ATTACK(POS))
 				ADD_MOVE(to, POS);
 			return;
 		}
@@ -299,7 +289,7 @@ private:
 		}
 		else if ((wTURN) ? !isWhite(POS) : isWhite(POS))
 		{
-			if (!IS_ATTACKER(POS))
+			//if (!CHECK_ATTACK(POS))
 				ADD_MOVE(to, POS);
 			return;
 		}
@@ -584,8 +574,8 @@ private:
 
 	bool PAWN_CHECK(const int POS)
 	{
-		int alpha = Direct[0] + Direct[1];
-		int beta = Direct[0] + Direct[3];
+		int alpha = (wTURN) ? (Direct[0] + Direct[1]) : (Direct[2] + Direct[1]);
+		int beta = (wTURN) ? (Direct[0] + Direct[3]) : (Direct[2] + Direct[3]);
 
 		if ((IS_ATTACKER(POS + alpha) && CHECK_IFPAWN(POS + alpha)) ||
 			(IS_ATTACKER(POS + beta) && CHECK_IFPAWN(POS + beta)))
@@ -721,75 +711,4 @@ public:
 				ALL_MOVES[i].target << std::endl;
 		}
 	}
-
-
-
-	
-
-
-	
-//    bool VALID_CASTLE(const int& pos, const int& target) override
-//    {
-//        // King side castling...
-//        if ((pos == POS::E1 && target == POS::G1) ||
-//            (pos == POS::E8 && target == POS::G8))
-//        {
-//            return CASTLE_KINGSIDE(pos, target);
-//        }
-//        else return false;
-//    }
-//
-//private:
-//    bool CASTLE_KINGSIDE(const int& pos, const int& target)
-//    {
-//        // check if the king or the rook has ever moved
-//        if (ISMOVE(pos) ||
-//            ISMOVE((white_move) ? POS::H1 : POS::H8))
-//            return 0;
-//
-//        // check if there exists any pieces between them
-//        if (PIECE_EXISTS_BTW(pos, 1))
-//            return 0;
-//
-//        // check if any opponent piece have access on the king squares
-//        // yet to implement
-//
-//        return 1;
-//    }
-//
-//    bool ISMOVE(const int& pos)
-//    {
-//        for (int i = 0; i <= move_track; i++)
-//        {
-//            if (pos == MOVE_LOG[i].pos ||
-//                pos == MOVE_LOG[i].target)
-//                return 1;
-//        }
-//
-//        //for (const auto& val: MOVE_LOG)
-//        //{
-//        //    if (pos == val[1] || pos == val[2])
-//        //        return 1;
-//        //}
-//        return 0;
-//    }
-//
-//    bool PIECE_EXISTS_BTW(const int& pos, const bool& side)
-//    {
-//        int it = (side) ? 3 : 4;
-//        for (int i = 1; i < it; i++)
-//        {
-//            if (side)
-//            {
-//                if (BOARD[pos + i] != PIECES::EMPTY)
-//                    return true;
-//            }
-//            else
-//            {
-//                if (BOARD[pos - i] != PIECES::EMPTY)
-//                    return true;
-//            }
-//        }
-//        return false;
-//    }
 };
