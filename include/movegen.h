@@ -423,89 +423,94 @@ private:
 		else return false;
 	}
 
-	//bool CHECK_QUEEN(const int POS)
-	//{
-	//	// Forward
-	//	for (int i = 1;
-	//		((BOARD[POS + (Direct[0] * i)] != PIECES::OFF) || ((wTURN) ? isWhite(POS + (Direct[0] * i)) )); i++) {
-	//	}
-	//}
-
-	//bool INFINITE_CHECK(int alpha)
-	//{
-	//	for (int i = 1;
-	//		(BOARD[alpha] != PIECES::OFF) && !((wTURN) ? isWhite(alpha) : !isWhite(alpha)); i++)
-	//	{
-	//		// forward
-	//		for (int )
-	//	}
-
-	//}
-
 	bool INFINITE_CHECK(const int POS)
 	{
 		// Forward
 		bool flag = true;
 		for (int i = 1; flag == true; i++) 
 		{
-			if (IS_ATTACKER(POS + (Direct[0] * i)) && CHECK_ROOK_OR_QUEEN(POS + (Direct[0] * i)))
+			int target = POS + (Direct[0] * i);
+			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
 				return true;
+			else if ((wTURN) ? isWhite(target) : !isWhite(target))
+				break;
 		}
 
 		// Backward
 		flag = true;
 		for (int i = 1; flag == true; i++)
 		{
-			if (IS_ATTACKER(POS + (Direct[2] * i)) && CHECK_ROOK_OR_QUEEN(POS + (Direct[2] * i)))
+			int target = POS + (Direct[2] * i);
+			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
 				return true;
+			else if ((wTURN) ? isWhite(target) : !isWhite(target))
+				break;
 		}
 
 		// left
 		flag = true;
 		for (int i = 1; flag == true; i++)
 		{
-			if (IS_ATTACKER(POS + (Direct[3] * i)) && CHECK_ROOK_OR_QUEEN(POS + (Direct[3] * i)))
+			int target = POS + (Direct[3] * i);
+			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
 				return true;
+			else if ((wTURN) ? isWhite(target) : !isWhite(target))
+				break;
 		}
 
 		// right
 		flag = true;
 		for (int i = 1; flag == true; i++)
 		{
-			if (IS_ATTACKER(POS + (Direct[1] * i)) && CHECK_ROOK_OR_QUEEN(POS + (Direct[1] * i)))
+			int target = POS + (Direct[1] * i);
+			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
 				return true;
+			else if ((wTURN) ? isWhite(target) : !isWhite(target))
+				break;
 		}
 
 		// Forward-Left
 		flag = true;
 		for (int i = 1; flag == true; i++)
 		{
-			if (IS_ATTACKER((POS - (10 * i)) - i) && CHECK_BISHOP_OR_QUEEN((POS - (10 * i)) - i))
+			int target = (POS - (10 * i)) - i;
+			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
 				return true;
+			else if ((wTURN) ? isWhite(target) : !isWhite(target))
+				break;
 		}
 
 		// Forward-Right
 		flag = true;
 		for (int i = 1; flag == true; i++)
 		{
-			if (IS_ATTACKER((POS - (10 * i)) + i) && CHECK_BISHOP_OR_QUEEN((POS - (10 * i)) + i))
+			int target = (POS - (10 * i)) + i;
+			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
 				return true;
+			else if ((wTURN) ? isWhite(target) : !isWhite(target))
+				break;
 		}
 
 		// Backward-Right
 		flag = true;
 		for (int i = 1; flag == true; i++)
 		{
-			if (IS_ATTACKER((POS + (10 * i)) + i) && CHECK_BISHOP_OR_QUEEN((POS + (10 * i)) + i))
+			int target = (POS + (10 * i)) + i;
+			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
 				return true;
+			else if ((wTURN) ? isWhite(target) : !isWhite(target))
+				break;
 		}
 
 		// Backward-Left
 		flag = true;
 		for (int i = 1; flag == true; i++)
 		{
-			if (IS_ATTACKER((POS + (10 * i)) - i) && CHECK_BISHOP_OR_QUEEN((POS + (10 * i)) - i))
+			int target = (POS + (10 * i)) - i;
+			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
 				return true;
+			else if ((wTURN) ? isWhite(target) : !isWhite(target))
+				break;
 		}
 		return false;
 	}
@@ -527,8 +532,8 @@ private:
 			return true;
 
 		// left
-		int alpha = 2 * Direct[3] + Direct[0];
-		int beta = 2 * Direct[3] + Direct[2];
+		alpha = 2 * Direct[3] + Direct[0];
+		beta = 2 * Direct[3] + Direct[2];
 
 		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
 			return true;
@@ -602,7 +607,7 @@ private:
 			return false;
 		else if (BOARD[target] == PIECES::EMPTY) 
 			return false;
-		else if ((wTURN) ? (target == !isWhite(BOARD[target])) : (target == isWhite(BOARD[target])))
+		else if ((wTURN) ? !isWhite(target) : isWhite(target))
 			return true;
 	}
 
@@ -629,7 +634,7 @@ public:
 
 		for (int POS = 21; POS < 99; POS++)
 		{
-			if (BOARD[POS] == PIECES::EMPTY) continue;
+			if (BOARD[POS] == PIECES::EMPTY || BOARD[POS] == PIECES::OFF) continue;
 			if (TURN)
 			{
 				switch (BOARD[POS])
@@ -643,6 +648,9 @@ public:
 				case PIECES::W_ROOK: GENERATE_ROOK(POS);
 					break;
 				case PIECES::W_QUEEN: GENERATE_QUEEN(POS);
+					break;
+				case PIECES::W_KING: GENERATE_KING(POS);
+					break;
 				}
 			}
 			else
@@ -658,6 +666,8 @@ public:
 				case PIECES::B_ROOK: GENERATE_ROOK(POS);
 					break;
 				case PIECES::B_QUEEN: GENERATE_QUEEN(POS);
+					break;
+				case PIECES::B_KING: GENERATE_KING(POS);
 					break;
 				}
 			}
