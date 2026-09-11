@@ -107,7 +107,15 @@ private:
 			QUEEN_SIDE_CASTLING(POS);
 
 		// Moves
+		KING_MOVE_CHECK(POS, POS + Direct[0]);
+		KING_MOVE_CHECK(POS, POS + Direct[1]);
+		KING_MOVE_CHECK(POS, POS + Direct[2]);
+		KING_MOVE_CHECK(POS, POS + Direct[3]);
 
+		KING_MOVE_CHECK(POS, POS + (Direct[0] + Direct[1]));
+		KING_MOVE_CHECK(POS, POS + (Direct[0] + Direct[3]));
+		KING_MOVE_CHECK(POS, POS + (Direct[2] + Direct[1]));
+		KING_MOVE_CHECK(POS, POS + (Direct[2] + Direct[3]));
 	}
 
 	// Infinite scoped pieces going straight...
@@ -217,11 +225,14 @@ private:
 
 	void ADD_MOVE(const int from, const int to)
 	{
-		ALL_MOVES[++MOVES_track] = { BOARD[from], from, to };
-
 		// Check test...
 		if (BOARD[to] == ((wTURN) ? PIECES::B_KING : PIECES::W_KING))
 			isCHECK = true;
+		
+		// add moves only if isCHECK == false
+		if (!isCHECK)
+			ALL_MOVES[++MOVES_track] = { BOARD[from], from, to };
+		else return;
 	}
 
 	// castling checking functions
@@ -267,6 +278,31 @@ private:
 		}
 
 		ADD_MOVE(POS, POS + (2 * dir));
+	}
+
+	// King functions
+	void KING_MOVE_CHECK(const int to, const int POS)
+	{
+		if (BOARD[POS] == PIECES::OFF)
+		{
+			return;
+		}
+		else if (BOARD[POS] == PIECES::EMPTY)
+		{
+			if (!IS_ATTACKER(POS))
+				ADD_MOVE(to, POS);
+			return;
+		}
+		else if ((wTURN) ? isWhite(POS) : !isWhite(POS))
+		{
+			return;
+		}
+		else if ((wTURN) ? !isWhite(POS) : isWhite(POS))
+		{
+			if (!IS_ATTACKER(POS))
+				ADD_MOVE(to, POS);
+			return;
+		}
 	}
 
 	// Pawn Functions
