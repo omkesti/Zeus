@@ -9,6 +9,7 @@
 
 class CHESS_BOARD
 {
+    friend class SEARCH;
 private:
     
     int BOARD[120] =
@@ -72,19 +73,26 @@ private:
         PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF
     };
 
-    Move MOVE_LOG[512];
-    int move_track = -1;
-    Move_log Move_log_getter = { MOVE_LOG, &move_track };
+    Move        MOVE_LOG[512];
+    int         MOVES_TRACKER = -1;
+    Move_log    Move_log_getter = { MOVE_LOG, &MOVES_TRACKER };
 
-    bool white_move = true;
+    bool        WHITE_TURN = true;
 
-    bool whiteking_side = true;
-    bool whitequeen_side = true;
-    bool blackking_side = true;
-    bool blackqueen_side = true;
+    bool        whiteking_side = true;
+    bool        whitequeen_side = true;
+    bool        blackking_side = true;
+    bool        blackqueen_side = true;
 
-    bool VALID_CASTLE_BOOLS[4] = { whiteking_side, whitequeen_side, blackking_side, blackqueen_side };
+    bool        VALID_CASTLE_BOOLS[4] = { whiteking_side, whitequeen_side, blackking_side, blackqueen_side };
 
+    bool isWhite(const int POS)
+    {
+        if (BOARD[POS] >= 1 && BOARD[POS] <= 6)
+            return true;
+        else return false;
+    }
+    
     void PIECE_MOVE(int pos, int target)
     {
         BOARD[target] = BOARD[pos];
@@ -118,30 +126,12 @@ private:
     {
         ADD_MOVE(BOARD[pos], pos, target);
         PIECE_MOVE(pos, target);
-        white_move = !white_move;
+        WHITE_TURN = !WHITE_TURN;
     }
 
     void ADD_MOVE(int pic, int pos, int target)
     {
-        MOVE_LOG[++move_track] = { pic, pos, target };
-    }
-
-    bool CHECK_TURN(int pos)
-    {
-        if (white_move)
-        {
-            if (BOARD[pos] >= PIECES::W_PAWN &&
-                BOARD[pos] <= PIECES::W_KING)
-                return 1;
-            else return 0;
-        }
-        else
-        {
-            if (BOARD[pos] >= PIECES::B_PAWN &&
-                BOARD[pos] <= PIECES::B_KING)
-                return 1;
-            else return 0;
-        }
+        MOVE_LOG[++MOVES_TRACKER] = { pic, pos, target };
     }
 
     void CASTLING_MOVE_UPDATE(int pos)
@@ -205,7 +195,7 @@ public:
         std::cout << "\n---- Move Log ----";
         std::cout << "\nPiece - From - To\n";
 
-        for (int i = 0; i <= move_track; i++)
+        for (int i = 0; i <= MOVES_TRACKER; i++)
         {
             std::cout << MOVE_LOG[i].piece << "  |  " <<
                 MOVE_LOG[i].pos << "  |  " <<
@@ -215,13 +205,13 @@ public:
 
     bool MAKE_MOVE(Move move)
     {
-        if (CHECK_TURN(move.pos) &&
-            BOARD[move.pos] != PIECES::EMPTY && 
-            move.target != PIECES::OFF)
-        {            
+        if (((WHITE_TURN) ? isWhite(move.pos) : !isWhite(move.pos)) &&
+            (BOARD[move.pos] != PIECES::EMPTY && BOARD[move.pos] != PIECES::OFF) &&
+            (BOARD[move.target] != PIECES::OFF || ((WHITE_TURN) ? !isWhite(move.target) : isWhite(move.target))))
+        {           
             CASTLING_MOVE_UPDATE(move.pos);
             UPDATE_MOVE(move.pos, move.target);
-            return 1;
+            return true;
         }
         else
         {
@@ -232,7 +222,7 @@ public:
 
     bool GET_TURN()
     {
-        return white_move;
+        return WHITE_TURN;
     }
     
     const bool* GET_CASTLE_BOOLS()

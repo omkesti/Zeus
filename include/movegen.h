@@ -9,20 +9,17 @@
 class MOVE_GENERATOR {
 	friend class SEARCH;
 private:
-	const int* BOARD;
-	bool wTURN = true;
+	const int*	BOARD;
+	bool		wTURN = true;
 	const bool* CASTLE_BOOLS;
 
-	Move ALL_MOVES[256];
-	int MOVES_track = -1;
-
-	Move Prev_MOVES[256];
-	int prev_MOVE_track = -1;
+	Move		ALL_MOVES[256];
+	int			MOVES_track = -1;
 
 	const Move* ALLMOVE_LOG;
-	const int* movelog_tracker;
+	const int*	movelog_tracker;
 
-	int DIRECTIONS[8] = { -10, 1, 10, -1, -11, -9, 11, 9 };
+	int			DIRECTIONS[8] = { -10, 1, 10, -1, -11, -9, 11, 9 };
 
 	bool isWhite(const int POS)
 	{
@@ -507,7 +504,7 @@ public:
 		movelog_tracker = move_get->tracker;
 	}
 
-	void GENERATE_ALL(const int* board, const bool TURN)
+	void GENERATE_ALL(const bool TURN)
 	{
 		// TURN holds bool value
 		// TURN = 1 ----- White move

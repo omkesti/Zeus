@@ -10,12 +10,13 @@
 
 class SEARCH {
 private:
-	CHESS_BOARD CHESS;
-	MOVE_GENERATOR GENERATOR;
+	CHESS_BOARD		CHESS;
+	MOVE_GENERATOR	GENERATOR;
 
-	const int* BOARD;
+	// ------------- Important variables defined from BOARD and MOVEGEN classes ------------
+	const int*	BOARD;
 
-	// Methods
+	// ------------- Methods ------------
 	bool isWhite(const int POS)
 	{
 		if (BOARD[POS] >= 1 && BOARD[POS] <= 6)
@@ -23,24 +24,9 @@ private:
 		else return false;
 	}
 
-	void MAKE_MOVE(const int from, const int to) {}
-
-	void UNMAKE_MOVE(const int from, const int to) {}
-
 	void MINIMAX_ALPHABETA() {}
 
-	void FIND_BEST_MOVE() {}
-
-public:
-	SEARCH(CHESS_BOARD CHESS, MOVE_GENERATOR GEN)
-	{
-		this->CHESS = CHESS;
-		this->GENERATOR = GEN;
-
-		this->BOARD = CHESS.GET_BOARD();
-	}
-
-	int EVALUATE() 
+	int EVALUATE()
 	{
 		int SCORE = 0;
 
@@ -86,6 +72,20 @@ public:
 		}
 
 		return SCORE;
+	}
+
+public:
+	SEARCH(CHESS_BOARD CHESS, MOVE_GENERATOR GEN)
+	{
+		this->CHESS =		CHESS;
+		this->GENERATOR =	GEN;
+
+		this->BOARD =		CHESS.GET_BOARD();
+	}
+
+	void FIND_BEST_MOVE()
+	{
+
 	}
 
 	void DISPLAY_SCORE()
