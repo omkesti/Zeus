@@ -93,12 +93,6 @@ private:
         else return false;
     }
     
-    void PIECE_MOVE(int pos, int target)
-    {
-        BOARD[target] = BOARD[pos];
-        BOARD[pos] = PIECES::EMPTY;
-    }
-
     char PIECE_MAP(int piece) {
         switch (piece)
         {
@@ -124,14 +118,15 @@ private:
 
     void UPDATE_MOVE(int pos, int target)
     {
-        ADD_MOVE(BOARD[pos], pos, target);
-        PIECE_MOVE(pos, target);
-        WHITE_TURN = !WHITE_TURN;
-    }
+        // ------ Adding move to the Move log -------
+        MOVE_LOG[++MOVES_TRACKER] = { BOARD[pos], pos, target };
+        
+        // ------ Moving Piece physically on the Board -------
+        BOARD[target] = BOARD[pos];
+        BOARD[pos] = PIECES::EMPTY;
 
-    void ADD_MOVE(int pic, int pos, int target)
-    {
-        MOVE_LOG[++MOVES_TRACKER] = { pic, pos, target };
+        // ------ TURN switching -------
+        WHITE_TURN = !WHITE_TURN;
     }
 
     void CASTLING_MOVE_UPDATE(int pos)
@@ -218,6 +213,11 @@ public:
             INVALID();
             return false;
         }
+    }
+
+    bool UNMAKE_MOVE(Move move)
+    {
+
     }
 
     bool GET_TURN()
