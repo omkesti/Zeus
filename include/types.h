@@ -36,6 +36,17 @@ namespace POS {
 	};
 }
 
+namespace MATERIAL {
+	enum {
+		PAWN = 100,
+		KNIGHT = 300,
+		BISHOP = 300,
+		ROOK = 500,
+		QUEEN = 900,
+		KING = 10000
+	};
+}
+
 struct Move {
 	int piece;
 	int pos;

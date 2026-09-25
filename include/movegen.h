@@ -7,8 +7,8 @@
 #include "types.h"
 
 class MOVE_GENERATOR {
+	friend class SEARCH;
 private:
-
 	const int* BOARD;
 	bool wTURN = true;
 	const bool* CASTLE_BOOLS;
@@ -497,6 +497,7 @@ private:
 	}
 
 public:
+	MOVE_GENERATOR() {}
 
 	MOVE_GENERATOR(const int* board, const bool* valid_bools, Move_log* move_get)
 	{
