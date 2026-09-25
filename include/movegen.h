@@ -22,7 +22,7 @@ private:
 	const Move* ALLMOVE_LOG;
 	const int* movelog_tracker;
 
-	int Direct[4] = { -10, 1, 10, -1 };
+	int DIRECTIONS[8] = { -10, 1, 10, -1, -11, -9, 11, 9 };
 
 	bool isWhite(const int POS)
 	{
@@ -34,33 +34,17 @@ private:
 	// Pieces
 	void GENERATE_ROOK(const int POS)
 	{
-		FORWARD(POS);
-		BACKWARD(POS);
-		LEFT(POS);
-		RIGHT(POS);
+		BFS_SLIDING_PIECES(POS, 0, 4);
 	}
 
 	void GENERATE_BISHOP(const int POS)
 	{
-		FORWARD_LEFT(POS);
-		FORWARD_RIGHT(POS);
-		BACKWARD_RIGHT(POS);
-		BACKWARD_LEFT(POS);
+		BFS_SLIDING_PIECES(POS, 4, 8);
 	}
 
 	void GENERATE_QUEEN(const int POS)
 	{
-		// Straight
-		FORWARD(POS);
-		BACKWARD(POS);
-		LEFT(POS);
-		RIGHT(POS);
-
-		// Diagonal
-		FORWARD_LEFT(POS);
-		FORWARD_RIGHT(POS);
-		BACKWARD_RIGHT(POS);
-		BACKWARD_LEFT(POS);
+		BFS_SLIDING_PIECES(POS, 0, 8);
 	}
 
 	void GENERATE_PAWN(const int POS)
@@ -104,18 +88,53 @@ private:
 			QUEEN_SIDE_CASTLING(POS);
 
 		// Moves
-		KING_MOVE_CHECK(POS, POS + Direct[0]);
-		KING_MOVE_CHECK(POS, POS + Direct[1]);
-		KING_MOVE_CHECK(POS, POS + Direct[2]);
-		KING_MOVE_CHECK(POS, POS + Direct[3]);
+		KING_MOVE_CHECK(POS, POS + DIRECTIONS[0]);
+		KING_MOVE_CHECK(POS, POS + DIRECTIONS[1]);
+		KING_MOVE_CHECK(POS, POS + DIRECTIONS[2]);
+		KING_MOVE_CHECK(POS, POS + DIRECTIONS[3]);
 
-		KING_MOVE_CHECK(POS, POS + (Direct[0] + Direct[1]));
-		KING_MOVE_CHECK(POS, POS + (Direct[0] + Direct[3]));
-		KING_MOVE_CHECK(POS, POS + (Direct[2] + Direct[1]));
-		KING_MOVE_CHECK(POS, POS + (Direct[2] + Direct[3]));
+		KING_MOVE_CHECK(POS, POS + (DIRECTIONS[0] + DIRECTIONS[1]));
+		KING_MOVE_CHECK(POS, POS + (DIRECTIONS[0] + DIRECTIONS[3]));
+		KING_MOVE_CHECK(POS, POS + (DIRECTIONS[2] + DIRECTIONS[1]));
+		KING_MOVE_CHECK(POS, POS + (DIRECTIONS[2] + DIRECTIONS[3]));
 	}
 
 	// Infinite scoped pieces going straight...
+
+	// Test all Direction function in one!
+	
+	
+	void BFS_SLIDING_PIECES(const int POS, int DIRECTIONS_START, int DIRECTIONS_END)
+	{
+		bool dirCheck[8] = { 1, 1, 1, 1, 1, 1, 1, 1 };
+		int i = 1;
+		bool allMovesCheckDone = false;
+		
+		if (DIRECTIONS_END != 8 && DIRECTIONS_END != 4) return;
+		if (DIRECTIONS_START != 0 && DIRECTIONS_START != 4) return;
+
+		while (!allMovesCheckDone)
+		{
+			for (int j = DIRECTIONS_START; j < DIRECTIONS_END; j++) 
+			{
+				if (dirCheck[j]) 
+				{
+					if (MOVE_CHECK(POS, POS + (i*DIRECTIONS[j])))
+					{
+						dirCheck[j] = 0;
+					}
+				}
+			}
+
+			bool check = false;
+			for (int x = DIRECTIONS_START; x < DIRECTIONS_END; x++)
+				check = check || dirCheck[x];
+			if (check == false) allMovesCheckDone = true;
+
+			i++;
+		}
+	}
+
 	void FORWARD(const int POS)
 	{
 		bool flag = false;
@@ -229,45 +248,43 @@ private:
 	void KING_SIDE_CASTLING(const int POS)
 	{
 		// Check weather other pieces are not in between
-		int dir = Direct[1];
 		for (int i = 1; i <= 2; i++)
 		{
-			if (BOARD[POS + dir] != PIECES::EMPTY)
+			if (BOARD[POS + (i * DIRECTIONS[1])] != PIECES::EMPTY)
 				return;
 		}
 
 		// Check weather opp piece isnt attacking
 		for (int i = 1; i <= 2; i++)
 		{
-			if (CHECK_ATTACK(POS + dir))
+			if (CHECK_ATTACK(POS + (i * DIRECTIONS[1])))
 			{
 				return;
 			}
 		}
 
-		ADD_MOVE(POS, POS + (2 * dir));
+		ADD_MOVE(POS, POS + (2 * DIRECTIONS[1]));
 	}
 
 	void QUEEN_SIDE_CASTLING(const int POS)
 	{
 		// Check weather other pieces are not in between
-		int dir = Direct[3];
 		for (int i = 1; i <= 3; i++)
 		{
-			if (BOARD[POS + dir] != PIECES::EMPTY)
+			if (BOARD[POS + (i * DIRECTIONS[3])] != PIECES::EMPTY)
 				return;
 		}
 
 		// Check weather opp piece isnt attacking
 		for (int i = 1; i <= 3; i++)
 		{
-			if (CHECK_ATTACK(POS + dir))
+			if (CHECK_ATTACK(POS + (i * DIRECTIONS[3])))
 			{
 				return;
 			}
 		}
 
-		ADD_MOVE(POS, POS + (2 * dir));
+		ADD_MOVE(POS, POS + (2 * DIRECTIONS[3]));
 	}
 
 	// King functions
@@ -298,7 +315,7 @@ private:
 	// Pawn Functions
 	void PAWN_BLOCK_CHECK(int POS, int steps)
 	{
-		int dir = (wTURN) ? Direct[0] : Direct[2];
+		int dir = (wTURN) ? DIRECTIONS[0] : DIRECTIONS[2];
 		for (int i = 1; i <= steps; i++)
 		{
 			if (BOARD[POS + dir] == PIECES::EMPTY)
@@ -310,8 +327,8 @@ private:
 
 	void CHECK_PAWN_ATTACK(const int POS)
 	{
-		int alpha = (wTURN) ? Direct[0] + Direct[1] : Direct[2] + Direct[1];
-		int beta = (wTURN) ? Direct[0] + Direct[3] : Direct[2] + Direct[3];
+		int alpha = (wTURN) ? DIRECTIONS[0] + DIRECTIONS[1] : DIRECTIONS[2] + DIRECTIONS[1];
+		int beta = (wTURN) ? DIRECTIONS[0] + DIRECTIONS[3] : DIRECTIONS[2] + DIRECTIONS[3];
 
 		if (((wTURN) ? !isWhite(POS + alpha) : isWhite(POS + alpha)) && 
 			BOARD[POS + alpha] != PIECES::EMPTY && BOARD[POS + alpha] != PIECES::OFF)
@@ -346,19 +363,19 @@ private:
 
 	void CHECK_OPP_PAWN(const int POS)
 	{
-		int left = Direct[3];
-		int right = Direct[1];
+		int left = DIRECTIONS[3];
+		int right = DIRECTIONS[1];
 
 		if ((wTURN) ? !isWhite(POS + left) : isWhite(POS + left))
 		{
-			int alpha = (wTURN) ? left + Direct[0] : left + Direct[2];
+			int alpha = (wTURN) ? left + DIRECTIONS[0] : left + DIRECTIONS[2];
 
 				if (CHECK_LAST_PAWNMOVE(POS + left))
 					ADD_MOVE(POS, POS + alpha);
 		}
 		else if ((wTURN) ? !isWhite(POS + right) : isWhite(POS + right))
 		{
-			int beta = (wTURN) ? right + Direct[0] : right + Direct[2];
+			int beta = (wTURN) ? right + DIRECTIONS[0] : right + DIRECTIONS[2];
 
 				if (CHECK_LAST_PAWNMOVE(POS + right))
 					ADD_MOVE(POS, POS + beta);
@@ -386,8 +403,8 @@ private:
 	void VERTICAL_KN(const int POS)
 	{
 		// Top
-		int alpha = 2 * Direct[0] + Direct[1];
-		int beta = 2 * Direct[0] + Direct[3];
+		int alpha = 2 * DIRECTIONS[0] + DIRECTIONS[1];
+		int beta = 2 * DIRECTIONS[0] + DIRECTIONS[3];
 
 		if (KN_MOVE_CHECK(POS + alpha))
 			ADD_MOVE(POS, POS + alpha);
@@ -395,8 +412,8 @@ private:
 			ADD_MOVE(POS, POS + beta);
 
 		// Bottom
-		alpha = 2 * Direct[2] + Direct[1];
-		beta = 2 * Direct[2] + Direct[3];
+		alpha = 2 * DIRECTIONS[2] + DIRECTIONS[1];
+		beta = 2 * DIRECTIONS[2] + DIRECTIONS[3];
 
 		if (KN_MOVE_CHECK(POS + alpha))
 			ADD_MOVE(POS, POS + alpha);
@@ -407,8 +424,8 @@ private:
 	void HORIZONTAL_KN(const int POS)
 	{
 		// left
-		int alpha = 2 * Direct[3] + Direct[0];
-		int beta = 2 * Direct[3] + Direct[2];
+		int alpha = 2 * DIRECTIONS[3] + DIRECTIONS[0];
+		int beta = 2 * DIRECTIONS[3] + DIRECTIONS[2];
 
 		if (KN_MOVE_CHECK(POS + alpha))
 			ADD_MOVE(POS, POS + alpha);
@@ -416,8 +433,8 @@ private:
 			ADD_MOVE(POS, POS + beta);
 
 		// Bottom
-		alpha = 2 * Direct[1] + Direct[0];
-		beta = 2 * Direct[1] + Direct[2];
+		alpha = 2 * DIRECTIONS[1] + DIRECTIONS[0];
+		beta = 2 * DIRECTIONS[1] + DIRECTIONS[2];
 
 		if (KN_MOVE_CHECK(POS + alpha))
 			ADD_MOVE(POS, POS + alpha);
@@ -455,7 +472,7 @@ private:
 		bool flag = true;
 		for (int i = 1; flag == true; i++) 
 		{
-			int target = POS + (Direct[0] * i);
+			int target = POS + (DIRECTIONS[0] * i);
 			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
 				return true;
 			else if ((wTURN) ? isWhite(target) : !isWhite(target))
@@ -466,7 +483,7 @@ private:
 		flag = true;
 		for (int i = 1; flag == true; i++)
 		{
-			int target = POS + (Direct[2] * i);
+			int target = POS + (DIRECTIONS[2] * i);
 			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
 				return true;
 			else if ((wTURN) ? isWhite(target) : !isWhite(target))
@@ -477,7 +494,7 @@ private:
 		flag = true;
 		for (int i = 1; flag == true; i++)
 		{
-			int target = POS + (Direct[3] * i);
+			int target = POS + (DIRECTIONS[3] * i);
 			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
 				return true;
 			else if ((wTURN) ? isWhite(target) : !isWhite(target))
@@ -488,7 +505,7 @@ private:
 		flag = true;
 		for (int i = 1; flag == true; i++)
 		{
-			int target = POS + (Direct[1] * i);
+			int target = POS + (DIRECTIONS[1] * i);
 			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
 				return true;
 			else if ((wTURN) ? isWhite(target) : !isWhite(target))
@@ -544,29 +561,29 @@ private:
 	bool KNIGHT_CHECK(const int POS)
 	{
 		// Top
-		int alpha = 2 * Direct[0] + Direct[1];
-		int beta = 2 * Direct[0] + Direct[3];
+		int alpha = 2 * DIRECTIONS[0] + DIRECTIONS[1];
+		int beta = 2 * DIRECTIONS[0] + DIRECTIONS[3];
 
 		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
 			return true;
 
 		// Bottom
-		alpha = 2 * Direct[2] + Direct[1];
-		beta = 2 * Direct[2] + Direct[3];
+		alpha = 2 * DIRECTIONS[2] + DIRECTIONS[1];
+		beta = 2 * DIRECTIONS[2] + DIRECTIONS[3];
 
 		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
 			return true;
 
 		// left
-		alpha = 2 * Direct[3] + Direct[0];
-		beta = 2 * Direct[3] + Direct[2];
+		alpha = 2 * DIRECTIONS[3] + DIRECTIONS[0];
+		beta = 2 * DIRECTIONS[3] + DIRECTIONS[2];
 
 		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
 			return true;
 
 		// Bottom
-		alpha = 2 * Direct[1] + Direct[0];
-		beta = 2 * Direct[1] + Direct[2];
+		alpha = 2 * DIRECTIONS[1] + DIRECTIONS[0];
+		beta = 2 * DIRECTIONS[1] + DIRECTIONS[2];
 
 		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
 			return true;
@@ -574,8 +591,8 @@ private:
 
 	bool PAWN_CHECK(const int POS)
 	{
-		int alpha = (wTURN) ? (Direct[0] + Direct[1]) : (Direct[2] + Direct[1]);
-		int beta = (wTURN) ? (Direct[0] + Direct[3]) : (Direct[2] + Direct[3]);
+		int alpha = (wTURN) ? (DIRECTIONS[0] + DIRECTIONS[1]) : (DIRECTIONS[2] + DIRECTIONS[1]);
+		int beta = (wTURN) ? (DIRECTIONS[0] + DIRECTIONS[3]) : (DIRECTIONS[2] + DIRECTIONS[3]);
 
 		if ((IS_ATTACKER(POS + alpha) && CHECK_IFPAWN(POS + alpha)) ||
 			(IS_ATTACKER(POS + beta) && CHECK_IFPAWN(POS + beta)))
@@ -585,14 +602,14 @@ private:
 
 	bool KING_CHECK(const int POS)
 	{
-		if ((IS_ATTACKER(POS + Direct[0]) && CHECK_KING(POS + Direct[0])) ||
-			(IS_ATTACKER(POS + Direct[1]) && CHECK_KING(POS + Direct[1])) ||
-			(IS_ATTACKER(POS + Direct[2]) && CHECK_KING(POS + Direct[2])) ||
-			(IS_ATTACKER(POS + Direct[3]) && CHECK_KING(POS + Direct[3])) ||
-			(IS_ATTACKER(POS + (Direct[0] + Direct[1])) && CHECK_KING(POS + (Direct[0] + Direct[1]))) ||
-			(IS_ATTACKER(POS + (Direct[0] + Direct[3])) && CHECK_KING(POS + (Direct[0] + Direct[3]))) ||
-			(IS_ATTACKER(POS + (Direct[2] + Direct[1])) && CHECK_KING(POS + (Direct[2] + Direct[1]))) ||
-			(IS_ATTACKER(POS + (Direct[2] + Direct[3])) && CHECK_KING(POS + (Direct[2] + Direct[3]))))
+		if ((IS_ATTACKER(POS + DIRECTIONS[0]) && CHECK_KING(POS + DIRECTIONS[0])) ||
+			(IS_ATTACKER(POS + DIRECTIONS[1]) && CHECK_KING(POS + DIRECTIONS[1])) ||
+			(IS_ATTACKER(POS + DIRECTIONS[2]) && CHECK_KING(POS + DIRECTIONS[2])) ||
+			(IS_ATTACKER(POS + DIRECTIONS[3]) && CHECK_KING(POS + DIRECTIONS[3])) ||
+			(IS_ATTACKER(POS + (DIRECTIONS[0] + DIRECTIONS[1])) && CHECK_KING(POS + (DIRECTIONS[0] + DIRECTIONS[1]))) ||
+			(IS_ATTACKER(POS + (DIRECTIONS[0] + DIRECTIONS[3])) && CHECK_KING(POS + (DIRECTIONS[0] + DIRECTIONS[3]))) ||
+			(IS_ATTACKER(POS + (DIRECTIONS[2] + DIRECTIONS[1])) && CHECK_KING(POS + (DIRECTIONS[2] + DIRECTIONS[1]))) ||
+			(IS_ATTACKER(POS + (DIRECTIONS[2] + DIRECTIONS[3])) && CHECK_KING(POS + (DIRECTIONS[2] + DIRECTIONS[3]))))
 			return true;
 		else return false;
 	}
