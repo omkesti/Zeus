@@ -34,17 +34,17 @@ private:
 	// Pieces
 	void GENERATE_ROOK(const int POS)
 	{
-		BFS_SLIDING_PIECES(POS, 0, 4);
+		SLIDING_CHECK(POS, 0, 4);
 	}
 
 	void GENERATE_BISHOP(const int POS)
 	{
-		BFS_SLIDING_PIECES(POS, 4, 8);
+		SLIDING_CHECK(POS, 4, 8);
 	}
 
 	void GENERATE_QUEEN(const int POS)
 	{
-		BFS_SLIDING_PIECES(POS, 0, 8);
+		SLIDING_CHECK(POS, 0, 8);
 	}
 
 	void GENERATE_PAWN(const int POS)
@@ -99,123 +99,22 @@ private:
 		KING_MOVE_CHECK(POS, POS + (DIRECTIONS[2] + DIRECTIONS[3]));
 	}
 
-	// Infinite scoped pieces going straight...
-
-	// Test all Direction function in one!
-	
-	
-	void BFS_SLIDING_PIECES(const int POS, int DIRECTIONS_START, int DIRECTIONS_END)
+	// Sliding Pieces...
+	void SLIDING_CHECK(const int POS, int DIRECTIONS_START, int DIRECTIONS_END)
 	{
-		bool dirCheck[8] = { 1, 1, 1, 1, 1, 1, 1, 1 };
-		int i = 1;
-		bool allMovesCheckDone = false;
-		
-		if (DIRECTIONS_END != 8 && DIRECTIONS_END != 4) return;
-		if (DIRECTIONS_START != 0 && DIRECTIONS_START != 4) return;
-
-		while (!allMovesCheckDone)
+		for (int j = DIRECTIONS_START; j < DIRECTIONS_END; j++)
 		{
-			for (int j = DIRECTIONS_START; j < DIRECTIONS_END; j++) 
-			{
-				if (dirCheck[j]) 
-				{
-					if (MOVE_CHECK(POS, POS + (i*DIRECTIONS[j])))
-					{
-						dirCheck[j] = 0;
-					}
-				}
+			bool slide_end = false;
+			int current_target = 0;
+
+			while (!slide_end) {
+				current_target += DIRECTIONS[j];
+				if (MOVE_CHECK(POS, POS + current_target))
+					slide_end = true;
 			}
-
-			bool check = false;
-			for (int x = DIRECTIONS_START; x < DIRECTIONS_END; x++)
-				check = check || dirCheck[x];
-			if (check == false) allMovesCheckDone = true;
-
-			i++;
 		}
 	}
-
-	void FORWARD(const int POS)
-	{
-		bool flag = false;
-		for (int i = 1; flag == false; i++)
-		{
-			if (MOVE_CHECK(POS, POS - (10 * i)))
-				flag = true;
-		}
-	}
-
-	void BACKWARD(const int POS)
-	{
-		bool flag = false;
-		for (int i = 1; flag == false; i++)
-		{
-			if (MOVE_CHECK(POS, POS + (10 * i)))
-				flag = true;
-		}
-	}
-
-	void LEFT(const int POS)
-	{
-		bool flag = false;
-		for (int i = 1; flag == false; i++)
-		{
-			if (MOVE_CHECK(POS, POS - i))
-				flag = true;
-		}
-	}
-
-	void RIGHT(const int POS)
-	{
-		bool flag = false;
-		for (int i = 1; flag == false; i++)
-		{
-			if (MOVE_CHECK(POS, POS + i))
-				flag = true;
-		}
-	}
-
-	// Infinite scoped pieces going diagonal
-	void FORWARD_LEFT(const int POS)
-	{
-		bool flag = false;
-		for (int i = 1; flag == false; i++)
-		{
-			if (MOVE_CHECK(POS, (POS - (10 * i)) - i))
-				flag = true;
-		}
-	}
-
-	void FORWARD_RIGHT(const int POS)
-	{
-		bool flag = false;
-		for (int i = 1; flag == false; i++)
-		{
-			if (MOVE_CHECK(POS, (POS - (10 * i)) + i))
-				flag = true;
-		}
-	}
-
-	void BACKWARD_RIGHT(const int POS)
-	{
-		bool flag = false;
-		for (int i = 1; flag == false; i++)
-		{
-			if (MOVE_CHECK(POS, (POS + (10 * i)) + i))
-				flag = true;
-		}
-	}
-
-	void BACKWARD_LEFT(const int POS)
-	{
-		bool flag = false;
-		for (int i = 1; flag == false; i++)
-		{
-			if (MOVE_CHECK(POS, (POS + (10 * i)) - i))
-				flag = true;
-		}
-	}
-
+	
 	// common functions
 	bool MOVE_CHECK(const int to, const int POS)
 	{
@@ -455,7 +354,7 @@ private:
 	bool CHECK_ATTACK(const int POS)
 	{
 		//CHECK_QUEEN(POS);
-		if (INFINITE_CHECK(POS))
+		if (SLIDING_CHECK(POS))
 			return true;
 		else if (KNIGHT_CHECK(POS))
 			return true;
@@ -466,95 +365,30 @@ private:
 		else return false;
 	}
 
-	bool INFINITE_CHECK(const int POS)
+	bool SLIDING_CHECK(const int POS)
 	{
-		// Forward
-		bool flag = true;
-		for (int i = 1; flag == true; i++) 
+		for (int j = 0; j < 8; j++)
 		{
-			int target = POS + (DIRECTIONS[0] * i);
-			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
-				return true;
-			else if ((wTURN) ? isWhite(target) : !isWhite(target))
-				break;
-		}
+			bool slide_end = false;
+			int current_target = 0;
 
-		// Backward
-		flag = true;
-		for (int i = 1; flag == true; i++)
-		{
-			int target = POS + (DIRECTIONS[2] * i);
-			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
-				return true;
-			else if ((wTURN) ? isWhite(target) : !isWhite(target))
-				break;
-		}
+			while (!slide_end) {
+				current_target += DIRECTIONS[j];
 
-		// left
-		flag = true;
-		for (int i = 1; flag == true; i++)
-		{
-			int target = POS + (DIRECTIONS[3] * i);
-			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
-				return true;
-			else if ((wTURN) ? isWhite(target) : !isWhite(target))
-				break;
+				if (IS_ATTACKER(POS + current_target))
+				{
+					if (j < 4 && CHECK_ROOK_OR_QUEEN(POS + current_target))
+						return true;
+					else if (j >= 4 && CHECK_BISHOP_OR_QUEEN(POS + current_target))
+						return true;
+					else break;
+				}
+				else if (((wTURN) ? isWhite(POS + current_target) : !isWhite(POS + current_target)) ||
+					BOARD[POS + current_target] == PIECES::OFF)
+					break;
+			}
 		}
-
-		// right
-		flag = true;
-		for (int i = 1; flag == true; i++)
-		{
-			int target = POS + (DIRECTIONS[1] * i);
-			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
-				return true;
-			else if ((wTURN) ? isWhite(target) : !isWhite(target))
-				break;
-		}
-
-		// Forward-Left
-		flag = true;
-		for (int i = 1; flag == true; i++)
-		{
-			int target = (POS - (10 * i)) - i;
-			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
-				return true;
-			else if ((wTURN) ? isWhite(target) : !isWhite(target))
-				break;
-		}
-
-		// Forward-Right
-		flag = true;
-		for (int i = 1; flag == true; i++)
-		{
-			int target = (POS - (10 * i)) + i;
-			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
-				return true;
-			else if ((wTURN) ? isWhite(target) : !isWhite(target))
-				break;
-		}
-
-		// Backward-Right
-		flag = true;
-		for (int i = 1; flag == true; i++)
-		{
-			int target = (POS + (10 * i)) + i;
-			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
-				return true;
-			else if ((wTURN) ? isWhite(target) : !isWhite(target))
-				break;
-		}
-
-		// Backward-Left
-		flag = true;
-		for (int i = 1; flag == true; i++)
-		{
-			int target = (POS + (10 * i)) - i;
-			if (IS_ATTACKER(target) && CHECK_ROOK_OR_QUEEN(target))
-				return true;
-			else if ((wTURN) ? isWhite(target) : !isWhite(target))
-				break;
-		}
+		
 		return false;
 	}
 
@@ -564,29 +398,31 @@ private:
 		int alpha = 2 * DIRECTIONS[0] + DIRECTIONS[1];
 		int beta = 2 * DIRECTIONS[0] + DIRECTIONS[3];
 
-		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
+		if ((IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta)) && (CHECK_KNIGHT(POS + alpha) || CHECK_KNIGHT(POS + beta)))
 			return true;
 
 		// Bottom
 		alpha = 2 * DIRECTIONS[2] + DIRECTIONS[1];
 		beta = 2 * DIRECTIONS[2] + DIRECTIONS[3];
 
-		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
+		if ((IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta)) && (CHECK_KNIGHT(POS + alpha) || CHECK_KNIGHT(POS + beta)))
 			return true;
 
 		// left
 		alpha = 2 * DIRECTIONS[3] + DIRECTIONS[0];
 		beta = 2 * DIRECTIONS[3] + DIRECTIONS[2];
 
-		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
+		if ((IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta)) && (CHECK_KNIGHT(POS + alpha) || CHECK_KNIGHT(POS + beta)))
 			return true;
 
 		// Bottom
 		alpha = 2 * DIRECTIONS[1] + DIRECTIONS[0];
 		beta = 2 * DIRECTIONS[1] + DIRECTIONS[2];
 
-		if (IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta))
+		if ((IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta)) && (CHECK_KNIGHT(POS + alpha) || CHECK_KNIGHT(POS + beta)))
 			return true;
+
+		return false;
 	}
 
 	bool PAWN_CHECK(const int POS)
@@ -643,12 +479,18 @@ private:
 		else return false;
 	}
 
+	bool CHECK_KNIGHT(int target)
+	{
+		if (BOARD[target] == ((wTURN) ? PIECES::B_KNIGHT : PIECES::W_KNIGHT)) return true;
+		else return false;
+	}
+
 	// common attack check functions
 	bool IS_ATTACKER(const int target)
 	{
 		if (BOARD[target] == PIECES::OFF) 
 			return false;
-		else if (BOARD[target] == PIECES::EMPTY) 
+		else if (BOARD[target] == PIECES::EMPTY)
 			return false;
 		else if ((wTURN) ? !isWhite(target) : isWhite(target))
 			return true;
