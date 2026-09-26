@@ -61,6 +61,7 @@ struct Move_log {
 struct CAPTURED_MATERIAL_LOG {
 	int		PIECE;
 	int		MOVE_NUM;
+	int		target;
 };
 
 struct CASTLING_BOOLS_LOG {

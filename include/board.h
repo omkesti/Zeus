@@ -126,13 +126,25 @@ private:
         // ------ Push it to Captured Move log, if a piece is captured.
         if (BOARD[target] != PIECES::EMPTY)
         {
-            CAP_PIECE_LOG[++CAP_PIECE_TRACKER] = { BOARD[target], MOVES_TRACKER };
+            CAP_PIECE_LOG[++CAP_PIECE_TRACKER] = { BOARD[target], MOVES_TRACKER, target };
         }
 
         // ------ Moving Piece physically on the Board -------
          
-        // If there was a castling move
-        if (BOARD[pos] == PIECES::W_KING || BOARD[pos] == PIECES::B_KING) {
+        // If there is an enPessant
+        if (BOARD[pos] == ((WHITE_TURN) ? PIECES::W_PAWN : PIECES::B_PAWN))
+        {
+            if ((BOARD[target] == PIECES::EMPTY) && 
+                (((WHITE_TURN) ? (pos - target) : (target - pos)) == 11 || 
+                 ((WHITE_TURN) ? (pos - target) : (target - pos)) == 9))
+            {
+                CAP_PIECE_LOG[++CAP_PIECE_TRACKER] = { BOARD[(WHITE_TURN) ? (target + 10) : (target - 10)], MOVES_TRACKER, ((WHITE_TURN) ? (target + 10) : (target - 10)) };
+                BOARD[(WHITE_TURN) ? (target + 10) : (target - 10)] = PIECES::EMPTY;
+            }
+        }
+        
+        // If there is a castling move
+        if (BOARD[pos] == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
             if (target - pos == 2) {
                 BOARD[target - 1] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
                 BOARD[target + 1] = PIECES::EMPTY;
@@ -288,6 +300,7 @@ public:
 
     bool UNMAKE_MOVE()
     {
+        WHITE_TURN = !WHITE_TURN;
         if (MOVES_TRACKER == -1) return false;
 
         Move move = MOVE_LOG[MOVES_TRACKER];
@@ -295,7 +308,7 @@ public:
         // ---------- Updating physically on BOARD ---------
         
         // Updating Rook if there was a castling move
-        if (move.piece == PIECES::W_KING || move.piece == PIECES::B_KING) {
+        if (move.piece == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
             if (move.target - move.pos == 2) {
                 BOARD[move.target + 1] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
                 BOARD[move.target - 1] = PIECES::EMPTY;
@@ -307,12 +320,22 @@ public:
         }
         
         // Check if a Piece was captured on this move
-        if (CAP_PIECE_TRACKER > -1 && CAP_PIECE_LOG[CAP_PIECE_TRACKER].MOVE_NUM == MOVES_TRACKER) {
-            BOARD[move.target] = CAP_PIECE_LOG[CAP_PIECE_TRACKER--].PIECE;
+        if (CAP_PIECE_TRACKER > -1 && CAP_PIECE_LOG[CAP_PIECE_TRACKER].MOVE_NUM == MOVES_TRACKER)
+        {
+            if (move.target == CAP_PIECE_LOG[CAP_PIECE_TRACKER].target) 
+            {
+                BOARD[move.target] = CAP_PIECE_LOG[CAP_PIECE_TRACKER--].PIECE;
+            }
+            else
+            {
+                BOARD[(WHITE_TURN) ? (move.target + 10) : (move.target - 10)] = CAP_PIECE_LOG[CAP_PIECE_TRACKER--].PIECE;
+                BOARD[move.target] = PIECES::EMPTY;
+            }
         }
         else {
             BOARD[move.target] = PIECES::EMPTY;
         }
+
         // Returning the Piece to where it was...
         BOARD[move.pos] = move.piece;
 
