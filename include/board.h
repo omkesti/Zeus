@@ -165,7 +165,7 @@ private:
 
     int CASTLING_MOVE_UPDATE(int pos)
     {
-        if ((!VALID_CASTLE_BOOLS[0] || !VALID_CASTLE_BOOLS[1]) &&
+        if ((VALID_CASTLE_BOOLS[0] || VALID_CASTLE_BOOLS[1]) &&
             BOARD[pos] == PIECES::W_KING)
         {
             VALID_CASTLE_BOOLS[0] = false;
@@ -173,7 +173,7 @@ private:
 
             return 3;
         }
-        else if ((!VALID_CASTLE_BOOLS[2] || !VALID_CASTLE_BOOLS[3]) &&
+        else if ((VALID_CASTLE_BOOLS[2] || VALID_CASTLE_BOOLS[3]) &&
             BOARD[pos] == PIECES::B_KING)
         {
             VALID_CASTLE_BOOLS[2] = false;
@@ -181,22 +181,22 @@ private:
 
             return -3;
         }
-        else if (!VALID_CASTLE_BOOLS[0] && pos == POS::H1)
+        else if (VALID_CASTLE_BOOLS[0] && pos == POS::H1)
         {
             VALID_CASTLE_BOOLS[0] = false; 
             return 1;
         }
-        else if (!VALID_CASTLE_BOOLS[2] && pos == POS::H8)
+        else if (VALID_CASTLE_BOOLS[2] && pos == POS::H8)
         {
             VALID_CASTLE_BOOLS[2] = false;
             return -1;
         }
-        else if (!VALID_CASTLE_BOOLS[1] && pos == POS::A1)
+        else if (VALID_CASTLE_BOOLS[1] && pos == POS::A1)
         {
             VALID_CASTLE_BOOLS[1] = false;
             return 2;
         }
-        else if (!VALID_CASTLE_BOOLS[3] && pos == POS::A8)
+        else if (VALID_CASTLE_BOOLS[3] && pos == POS::A8)
         {
             VALID_CASTLE_BOOLS[3] = false;
             return -2;

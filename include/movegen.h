@@ -13,11 +13,11 @@ private:
 	bool		wTURN = true;
 	const bool* CASTLE_BOOLS;
 
-	Move		ALL_MOVES[256];
-	int			MOVES_track = -1;
+	Move		GENERATED_MOVE_LOG[256];
+	int			GENERATED_MOVE_TRACKER = -1;
 
-	const Move* ALLMOVE_LOG;
-	const int*	movelog_tracker;
+	const Move* MOVE_LOG;
+	const int*	MOVE_TRACKER;
 
 	int			DIRECTIONS[8] = { -10, 1, 10, -1, -11, -9, 11, 9 };
 
@@ -137,7 +137,7 @@ private:
 
 	void ADD_MOVE(const int from, const int to)
 	{
-		ALL_MOVES[++MOVES_track] = { BOARD[from], from, to };
+		GENERATED_MOVE_LOG[++GENERATED_MOVE_TRACKER] = { BOARD[from], from, to };
 	}
 
 	// castling checking functions
@@ -282,14 +282,14 @@ private:
 	{
 		if (wTURN)
 		{
-			if ((ALLMOVE_LOG[*movelog_tracker].pos >= 31 && ALLMOVE_LOG[*movelog_tracker].pos <= 38) &&
-				(ALLMOVE_LOG[*movelog_tracker].target == POS))
+			if ((MOVE_LOG[*MOVE_TRACKER].pos >= 31 && MOVE_LOG[*MOVE_TRACKER].pos <= 38) &&
+				(MOVE_LOG[*MOVE_TRACKER].target == POS))
 				return true;
 		}
 		else
 		{
-			if ((ALLMOVE_LOG[*movelog_tracker].pos >= 81 && ALLMOVE_LOG[*movelog_tracker].pos <= 88) &&
-				(ALLMOVE_LOG[*movelog_tracker].target == POS))
+			if ((MOVE_LOG[*MOVE_TRACKER].pos >= 81 && MOVE_LOG[*MOVE_TRACKER].pos <= 88) &&
+				(MOVE_LOG[*MOVE_TRACKER].target == POS))
 				return true;
 		}
 		return false;
@@ -500,8 +500,8 @@ public:
 	{
 		BOARD = board;
 		CASTLE_BOOLS = valid_bools;
-		ALLMOVE_LOG = move_get->MOVE_LOG;
-		movelog_tracker = move_get->tracker;
+		MOVE_LOG = move_get->MOVE_LOG;
+		MOVE_TRACKER = move_get->tracker;
 	}
 
 	void GENERATE_ALL(const bool TURN)
@@ -513,7 +513,7 @@ public:
 		wTURN = TURN;
 
 		// Empty the move store
-		MOVES_track = -1;
+		GENERATED_MOVE_TRACKER = -1;
 
 		for (int POS = 21; POS < 99; POS++)
 		{
@@ -561,11 +561,11 @@ public:
 	{
 		std::cout << "\n---- Move Gen Log ----";
 		std::cout << "\nPiece - From - To\n";
-		for (int i = 0; i <= MOVES_track; i++)
+		for (int i = 0; i <= GENERATED_MOVE_TRACKER; i++)
 		{
-			std::cout << ALL_MOVES[i].piece << "  |  " <<
-				ALL_MOVES[i].pos << "  |  " <<
-				ALL_MOVES[i].target << std::endl;
+			std::cout << GENERATED_MOVE_LOG[i].piece << "  |  " <<
+				GENERATED_MOVE_LOG[i].pos << "  |  " <<
+				GENERATED_MOVE_LOG[i].target << std::endl;
 		}
 	}
 };
