@@ -62,3 +62,13 @@ struct CAPTURED_MATERIAL_LOG {
 	int PIECE;
 	int MOVE_NUM;
 };
+
+struct CASTLING_BOOLS_LOG {
+	int MOVE_NUM;
+	int BOOLS_CHANGED[2];
+	int TRACKER = -1;
+
+	//CASTLING_BOOLS_LOG() {
+	//	TRACKER = -1;
+	//}
+};

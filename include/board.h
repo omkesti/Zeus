@@ -73,22 +73,20 @@ private:
         PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF
     };
 
-    Move        MOVE_LOG[512];
-    int         MOVES_TRACKER = -1;
+    Move                    MOVE_LOG[512];
+    int                     MOVES_TRACKER = -1;
 
-    CAPTURED_MATERIAL_LOG CAP_PIECE_LOG[64];
-    int CAP_PIECE_TRACKER = -1;
+    CAPTURED_MATERIAL_LOG   CAP_PIECE_LOG[64];
+    int                     CAP_PIECE_TRACKER = -1;
 
-    Move_log    Move_log_getter = { MOVE_LOG, &MOVES_TRACKER };
+    CASTLING_BOOLS_LOG      CAST_BOOL_LOG[16];
+    int                     CAST_BOOL_TRACKER = -1;
 
-    bool        WHITE_TURN = true;
+    Move_log                Move_log_getter = { MOVE_LOG, &MOVES_TRACKER };
+    bool                    WHITE_TURN = true;
 
-    bool        whiteking_side = true;
-    bool        whitequeen_side = true;
-    bool        blackking_side = true;
-    bool        blackqueen_side = true;
-
-    bool        VALID_CASTLE_BOOLS[4] = { whiteking_side, whitequeen_side, blackking_side, blackqueen_side };
+    // whiteking_side | whitequeen_side | blackking_side | blackqueen_side
+    bool                    VALID_CASTLE_BOOLS[4] = { true, true, true, true };
 
     bool isWhite(const int POS)
     {
@@ -139,33 +137,58 @@ private:
         WHITE_TURN = !WHITE_TURN;
     }
 
-    void CASTLING_MOVE_UPDATE(int pos)
+    int CASTLING_MOVE_UPDATE(int pos)
     {
-        if ((!whiteking_side || !whitequeen_side) &&
+        if ((!VALID_CASTLE_BOOLS[0] || !VALID_CASTLE_BOOLS[1]) &&
             BOARD[pos] == PIECES::W_KING)
         {
-            whiteking_side = false;
-            whitequeen_side = false;
+            VALID_CASTLE_BOOLS[0] = false;
+            VALID_CASTLE_BOOLS[1] = false;
+
+            return 3;
         }
-        else if ((!blackking_side || !blackqueen_side) &&
+        else if ((!VALID_CASTLE_BOOLS[2] || !VALID_CASTLE_BOOLS[3]) &&
             BOARD[pos] == PIECES::B_KING)
         {
-            blackking_side = false;
-            blackqueen_side = false;
+            VALID_CASTLE_BOOLS[2] = false;
+            VALID_CASTLE_BOOLS[3] = false;
+
+            return -3;
         }
-        else if (!whiteking_side && pos == POS::H1)
-            whiteking_side = false;
-        else if (!blackking_side && pos == POS::H8)
-            blackking_side = false;
-        else if (!whitequeen_side && pos == POS::A1)
-            whitequeen_side = false;
-        else if (!blackqueen_side && pos == POS::A8)
-            blackqueen_side = false;
+        else if (!VALID_CASTLE_BOOLS[0] && pos == POS::H1)
+        {
+            VALID_CASTLE_BOOLS[0] = false; 
+            return 1;
+        }
+        else if (!VALID_CASTLE_BOOLS[2] && pos == POS::H8)
+        {
+            VALID_CASTLE_BOOLS[2] = false;
+            return -1;
+        }
+        else if (!VALID_CASTLE_BOOLS[1] && pos == POS::A1)
+        {
+            VALID_CASTLE_BOOLS[1] = false;
+            return 2;
+        }
+        else if (!VALID_CASTLE_BOOLS[3] && pos == POS::A8)
+        {
+            VALID_CASTLE_BOOLS[3] = false;
+            return -2;
+        }
+
+        return 0;
     }
 
     void INVALID()
     {
         std::cout << "\nInvalid Move Played.\n";
+    }
+
+    void clearScreen() {
+        // \033[H moves the cursor to the top-left corner
+        // \033[2J clears the entire screen
+        // \033[3J clears the scrollback buffer (optional)
+        std::cout << "\033[H\033[2J\033[3J" << std::flush;
     }
 
 public:
@@ -176,6 +199,8 @@ public:
     }
     
     void SHOW_BOARD() {
+        clearScreen();
+
         std::cout << "  +-----------------+\n";
 
         for (int rank = 2; rank <= 9; rank++)
@@ -214,7 +239,29 @@ public:
             (BOARD[move.pos] != PIECES::EMPTY && BOARD[move.pos] != PIECES::OFF) &&
             (BOARD[move.target] != PIECES::OFF || ((WHITE_TURN) ? !isWhite(move.target) : isWhite(move.target))))
         {           
-            CASTLING_MOVE_UPDATE(move.pos);
+            // ---- Add to Caslting Move log ----
+            int code = CASTLING_MOVE_UPDATE(move.pos);
+            
+            if (code == 3) {
+                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { MOVES_TRACKER + 1, {0,1}, 1 };
+            }
+            else if (code == -3) {
+                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { MOVES_TRACKER + 1, {2, 3}, 1 };
+            }
+            else if (code == 1) {
+                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { MOVES_TRACKER + 1, {0}, 0 };
+            }
+            else if (code == 2) {
+                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { MOVES_TRACKER + 1, {1}, 0 };
+            }
+            else if (code == -1) {
+                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { MOVES_TRACKER + 1, {2}, 0 };
+            }
+            else if (code == -2) {
+                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { MOVES_TRACKER + 1, {3}, 0 };
+            }
+            
+            // ---- Actually updating the move ----
             UPDATE_MOVE(move.pos, move.target);
             return true;
         }
@@ -234,7 +281,7 @@ public:
         // ---------- Updating physically on BOARD ---------
         
         // Check if a Piece was captured on this move
-        if (CAP_PIECE_LOG[CAP_PIECE_TRACKER].MOVE_NUM == MOVES_TRACKER) {
+        if (CAP_PIECE_TRACKER > -1 && CAP_PIECE_LOG[CAP_PIECE_TRACKER].MOVE_NUM == MOVES_TRACKER) {
             BOARD[move.target] = CAP_PIECE_LOG[CAP_PIECE_TRACKER--].PIECE;
         }
         else {
@@ -243,8 +290,35 @@ public:
         // Returning the Piece to where it was...
         BOARD[move.pos] = move.piece;
 
+        // ---------- Switching Castle bools -----------
+        if (CAST_BOOL_TRACKER > -1 && CAST_BOOL_LOG[CAST_BOOL_TRACKER].MOVE_NUM == MOVES_TRACKER) {
+            for (int i = 0; 
+                i <= CAST_BOOL_LOG[CAST_BOOL_TRACKER].TRACKER; 
+                i++) 
+            {
+                VALID_CASTLE_BOOLS[CAST_BOOL_LOG[CAST_BOOL_TRACKER].BOOLS_CHANGED[i]] = !VALID_CASTLE_BOOLS[CAST_BOOL_LOG[CAST_BOOL_TRACKER].BOOLS_CHANGED[i]];
+                CAST_BOOL_TRACKER--;
+            }
+        }
+
         // ---------- Decrement the MOVES Tracker ------------
         MOVES_TRACKER--;
+
+        return true;
+    }
+
+    void SHOW_CAPTURED_MOVE()
+    {
+        std::cout << "\n ----------- Captured Piece Log -----------\n";
+
+        if (CAP_PIECE_TRACKER == -1) {
+            std::cout << "No Pieces were captured\nYET!!" << std::endl;
+        }
+        else {
+            for (int i = 0; i <= CAP_PIECE_TRACKER; i++) {
+                std::cout << CAP_PIECE_LOG[i].PIECE << "    |    " << CAP_PIECE_LOG[i].MOVE_NUM << std::endl;
+            }
+        }
     }
 
     bool GET_TURN()
