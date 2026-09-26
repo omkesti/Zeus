@@ -130,6 +130,20 @@ private:
         }
 
         // ------ Moving Piece physically on the Board -------
+         
+        // If there was a castling move
+        if (BOARD[pos] == PIECES::W_KING || BOARD[pos] == PIECES::B_KING) {
+            if (target - pos == 2) {
+                BOARD[target - 1] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
+                BOARD[target + 1] = PIECES::EMPTY;
+            }
+            else if (pos - target) {
+                BOARD[target + 1] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
+                BOARD[target - 2] = PIECES::EMPTY;
+            }
+        }
+
+        // Moving Regular Pieces
         BOARD[target] = BOARD[pos];
         BOARD[pos] = PIECES::EMPTY;
 

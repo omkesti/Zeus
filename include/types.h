@@ -48,27 +48,23 @@ namespace MATERIAL {
 }
 
 struct Move {
-	int piece;
-	int pos;
-	int target;
+	int		piece;
+	int		pos;
+	int		target;
 };
 
 struct Move_log {
-	Move* MOVE_LOG;
-	int* tracker;
+	Move*	MOVE_LOG;
+	int*	tracker;
 };
 
 struct CAPTURED_MATERIAL_LOG {
-	int PIECE;
-	int MOVE_NUM;
+	int		PIECE;
+	int		MOVE_NUM;
 };
 
 struct CASTLING_BOOLS_LOG {
-	int MOVE_NUM;
-	int BOOLS_CHANGED[2];
-	int TRACKER = -1;
-
-	//CASTLING_BOOLS_LOG() {
-	//	TRACKER = -1;
-	//}
+	int		MOVE_NUM;
+	int		BOOLS_CHANGED[2];
+	int		TRACKER = -1;
 };
