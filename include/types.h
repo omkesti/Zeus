@@ -57,3 +57,8 @@ struct Move_log {
 	Move* MOVE_LOG;
 	int* tracker;
 };
+
+struct CAPTURED_MATERIAL_LOG {
+	int PIECE;
+	int MOVE_NUM;
+};

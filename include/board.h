@@ -75,6 +75,10 @@ private:
 
     Move        MOVE_LOG[512];
     int         MOVES_TRACKER = -1;
+
+    CAPTURED_MATERIAL_LOG CAP_PIECE_LOG[64];
+    int CAP_PIECE_TRACKER = -1;
+
     Move_log    Move_log_getter = { MOVE_LOG, &MOVES_TRACKER };
 
     bool        WHITE_TURN = true;
@@ -121,6 +125,12 @@ private:
         // ------ Adding move to the Move log -------
         MOVE_LOG[++MOVES_TRACKER] = { BOARD[pos], pos, target };
         
+        // ------ Push it to Captured Move log, if a piece is captured.
+        if (BOARD[target] != PIECES::EMPTY)
+        {
+            CAP_PIECE_LOG[++CAP_PIECE_TRACKER] = { BOARD[target], MOVES_TRACKER };
+        }
+
         // ------ Moving Piece physically on the Board -------
         BOARD[target] = BOARD[pos];
         BOARD[pos] = PIECES::EMPTY;
@@ -215,9 +225,26 @@ public:
         }
     }
 
-    bool UNMAKE_MOVE(Move move)
+    bool UNMAKE_MOVE()
     {
+        if (MOVES_TRACKER == -1) return false;
 
+        Move move = MOVE_LOG[MOVES_TRACKER];
+
+        // ---------- Updating physically on BOARD ---------
+        
+        // Check if a Piece was captured on this move
+        if (CAP_PIECE_LOG[CAP_PIECE_TRACKER].MOVE_NUM == MOVES_TRACKER) {
+            BOARD[move.target] = CAP_PIECE_LOG[CAP_PIECE_TRACKER--].PIECE;
+        }
+        else {
+            BOARD[move.target] = PIECES::EMPTY;
+        }
+        // Returning the Piece to where it was...
+        BOARD[move.pos] = move.piece;
+
+        // ---------- Decrement the MOVES Tracker ------------
+        MOVES_TRACKER--;
     }
 
     bool GET_TURN()
