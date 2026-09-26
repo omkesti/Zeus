@@ -294,6 +294,18 @@ public:
 
         // ---------- Updating physically on BOARD ---------
         
+        // Updating Rook if there was a castling move
+        if (move.piece == PIECES::W_KING || move.piece == PIECES::B_KING) {
+            if (move.target - move.pos == 2) {
+                BOARD[move.target + 1] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
+                BOARD[move.target - 1] = PIECES::EMPTY;
+            }
+            else if (move.pos - move.target) {
+                BOARD[move.target - 2] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
+                BOARD[move.target + 1] = PIECES::EMPTY;
+            }
+        }
+        
         // Check if a Piece was captured on this move
         if (CAP_PIECE_TRACKER > -1 && CAP_PIECE_LOG[CAP_PIECE_TRACKER].MOVE_NUM == MOVES_TRACKER) {
             BOARD[move.target] = CAP_PIECE_LOG[CAP_PIECE_TRACKER--].PIECE;
