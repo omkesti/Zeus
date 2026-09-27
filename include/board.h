@@ -76,17 +76,10 @@ private:
     BoardState              HISTORY[512];
     int                     HISTORY_TRACKER = -1;
 
-    CAPTURED_MATERIAL_LOG   CAP_PIECE_LOG[64];
-    int                     CAP_PIECE_TRACKER = -1;
-
-    CASTLING_BOOLS_LOG      CAST_BOOL_LOG[16];
-    int                     CAST_BOOL_TRACKER = -1;
-
     bool                    WHITE_TURN = true;
 
     HISTORY_BUNDLE          HISTORY_getter = { HISTORY, &HISTORY_TRACKER };
 
-    // whiteking_side | whitequeen_side | blackking_side | blackqueen_side
     bool                    VALID_CASTLE_BOOLS[4] = { true, true, true, true };
     unsigned int            CASTLING_RIGHTS : 4 = 0b1111;
 
@@ -122,29 +115,30 @@ private:
 
     void UPDATE_MOVE(int pos, int target)
     {
-        // ------ Adding move to the Move log -------
-        HISTORY[++HISTORY_TRACKER].move = { BOARD[pos], pos, target };
-        
-        // ------ Push it to Captured Move log, if a piece is captured.
-        if (BOARD[target] != PIECES::EMPTY)
-        {
-            CAP_PIECE_LOG[++CAP_PIECE_TRACKER] = { BOARD[target], HISTORY_TRACKER, target };
-        }
+        // NEW LOGIC
+        HISTORY_TRACKER++;
 
-        // ------ Moving Piece physically on the Board -------
-         
-        // If there is an enPessant
+        // ------- Adding move to History --------
+        HISTORY[HISTORY_TRACKER].move = { BOARD[pos], pos, target };
+
+        // ------- Adding captured entity --------
+        HISTORY[HISTORY_TRACKER].PIECE_CAPTURED = BOARD[target];
+        
+        // ------- Adding Castling Rights --------
+        HISTORY[HISTORY_TRACKER].CASTLING_RIGHTS = CASTLING_RIGHTS;
+
+        // ------- Adding/Playing EnPessant if done ------
         if (BOARD[pos] == ((WHITE_TURN) ? PIECES::W_PAWN : PIECES::B_PAWN))
         {
-            if ((BOARD[target] == PIECES::EMPTY) && 
-                (((WHITE_TURN) ? (pos - target) : (target - pos)) == 11 || 
-                 ((WHITE_TURN) ? (pos - target) : (target - pos)) == 9))
+            if ((BOARD[target] == PIECES::EMPTY) &&
+                (((WHITE_TURN) ? (pos - target) : (target - pos)) == 11 ||
+                    ((WHITE_TURN) ? (pos - target) : (target - pos)) == 9))
             {
-                CAP_PIECE_LOG[++CAP_PIECE_TRACKER] = { BOARD[(WHITE_TURN) ? (target + 10) : (target - 10)], HISTORY_TRACKER, ((WHITE_TURN) ? (target + 10) : (target - 10)) };
+                HISTORY[HISTORY_TRACKER].en_Pessant_SQUARE = ((WHITE_TURN) ? (target + 10) : (target - 10));
                 BOARD[(WHITE_TURN) ? (target + 10) : (target - 10)] = PIECES::EMPTY;
             }
         }
-        
+
         // If there is a castling move
         if (BOARD[pos] == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
             if (target - pos == 2) {
@@ -171,48 +165,6 @@ private:
         CASTLING_RIGHTS &= CASTLING_MASKS[target];
     }
     
-    int CASTLING_MOVE_UPDATE(int pos)
-    {
-        if ((VALID_CASTLE_BOOLS[0] || VALID_CASTLE_BOOLS[1]) &&
-            BOARD[pos] == PIECES::W_KING)
-        {
-            VALID_CASTLE_BOOLS[0] = false;
-            VALID_CASTLE_BOOLS[1] = false;
-
-            return 3;
-        }
-        else if ((VALID_CASTLE_BOOLS[2] || VALID_CASTLE_BOOLS[3]) &&
-            BOARD[pos] == PIECES::B_KING)
-        {
-            VALID_CASTLE_BOOLS[2] = false;
-            VALID_CASTLE_BOOLS[3] = false;
-
-            return -3;
-        }
-        else if (VALID_CASTLE_BOOLS[0] && pos == POS::H1)
-        {
-            VALID_CASTLE_BOOLS[0] = false; 
-            return 1;
-        }
-        else if (VALID_CASTLE_BOOLS[2] && pos == POS::H8)
-        {
-            VALID_CASTLE_BOOLS[2] = false;
-            return -1;
-        }
-        else if (VALID_CASTLE_BOOLS[1] && pos == POS::A1)
-        {
-            VALID_CASTLE_BOOLS[1] = false;
-            return 2;
-        }
-        else if (VALID_CASTLE_BOOLS[3] && pos == POS::A8)
-        {
-            VALID_CASTLE_BOOLS[3] = false;
-            return -2;
-        }
-
-        return 0;
-    }
-
     void INVALID()
     {
         std::cout << "\nInvalid Move Played.\n";
@@ -274,30 +226,6 @@ public:
             (BOARD[move.target] != PIECES::OFF || ((WHITE_TURN) ? !isWhite(move.target) : isWhite(move.target))))
         {           
             CASTLING_RIGHT_CHECK(move.pos, move.target);
-            
-            // ---- Add to Caslting Move log ----
-            int code = CASTLING_MOVE_UPDATE(move.pos);
-            
-            if (code == 3) {
-                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { HISTORY_TRACKER + 1, {0,1}, 1 };
-            }
-            else if (code == -3) {
-                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { HISTORY_TRACKER + 1, {2, 3}, 1 };
-            }
-            else if (code == 1) {
-                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { HISTORY_TRACKER + 1, {0}, 0 };
-            }
-            else if (code == 2) {
-                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { HISTORY_TRACKER + 1, {1}, 0 };
-            }
-            else if (code == -1) {
-                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { HISTORY_TRACKER + 1, {2}, 0 };
-            }
-            else if (code == -2) {
-                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { HISTORY_TRACKER + 1, {3}, 0 };
-            }
-            
-            // ---- Actually updating the move ----
             UPDATE_MOVE(move.pos, move.target);
             return true;
         }
@@ -310,12 +238,20 @@ public:
 
     bool UNMAKE_MOVE()
     {
+        // NEW LOGIC
+        
+        // -------- 
         WHITE_TURN = !WHITE_TURN;
         if (HISTORY_TRACKER == -1) return false;
 
-        Move move = HISTORY[HISTORY_TRACKER].move;
-
+        BoardState STATE = HISTORY[HISTORY_TRACKER--];
+        Move move = STATE.move;
+        
         // ---------- Updating physically on BOARD ---------
+
+        // Updating MAIN Pieces
+        BOARD[move.target] = STATE.PIECE_CAPTURED;
+        BOARD[move.pos] = move.piece;
         
         // Updating Rook if there was a castling move
         if (move.piece == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
@@ -328,40 +264,15 @@ public:
                 BOARD[move.target + 1] = PIECES::EMPTY;
             }
         }
-        
-        // Check if a Piece was captured on this move
-        if (CAP_PIECE_TRACKER > -1 && CAP_PIECE_LOG[CAP_PIECE_TRACKER].MOVE_NUM == HISTORY_TRACKER)
+
+        // En-Pessant Updating
+        if (STATE.en_Pessant_SQUARE != -1)
         {
-            if (move.target == CAP_PIECE_LOG[CAP_PIECE_TRACKER].target) 
-            {
-                BOARD[move.target] = CAP_PIECE_LOG[CAP_PIECE_TRACKER--].PIECE;
-            }
-            else
-            {
-                BOARD[(WHITE_TURN) ? (move.target + 10) : (move.target - 10)] = CAP_PIECE_LOG[CAP_PIECE_TRACKER--].PIECE;
-                BOARD[move.target] = PIECES::EMPTY;
-            }
+            BOARD[(WHITE_TURN) ? (move.target + 10) : (move.target - 10)] = ((WHITE_TURN) ? PIECES::B_PAWN : PIECES::W_PAWN);
         }
-        else {
-            BOARD[move.target] = PIECES::EMPTY;
-        }
-
-        // Returning the Piece to where it was...
-        BOARD[move.pos] = move.piece;
-
-        // ---------- Switching Castle bools -----------
-        if (CAST_BOOL_TRACKER > -1 && CAST_BOOL_LOG[CAST_BOOL_TRACKER].MOVE_NUM == HISTORY_TRACKER) {
-            for (int i = 0; 
-                i <= CAST_BOOL_LOG[CAST_BOOL_TRACKER].TRACKER; 
-                i++) 
-            {
-                VALID_CASTLE_BOOLS[CAST_BOOL_LOG[CAST_BOOL_TRACKER].BOOLS_CHANGED[i]] = !VALID_CASTLE_BOOLS[CAST_BOOL_LOG[CAST_BOOL_TRACKER].BOOLS_CHANGED[i]];
-                CAST_BOOL_TRACKER--;
-            }
-        }
-
-        // ---------- Decrement the MOVES Tracker ------------
-        HISTORY_TRACKER--;
+        
+        // Restoring Castling Rights
+        CASTLING_RIGHTS = STATE.CASTLING_RIGHTS;
 
         return true;
     }
@@ -370,12 +281,9 @@ public:
     {
         std::cout << "\n ----------- Captured Piece Log -----------\n";
 
-        if (CAP_PIECE_TRACKER == -1) {
-            std::cout << "No Pieces were captured\nYET!!" << std::endl;
-        }
-        else {
-            for (int i = 0; i <= CAP_PIECE_TRACKER; i++) {
-                std::cout << CAP_PIECE_LOG[i].PIECE << "    |    " << CAP_PIECE_LOG[i].MOVE_NUM << std::endl;
+        for (int i = 0; i <= HISTORY_TRACKER; i++) {
+            if (HISTORY[i].PIECE_CAPTURED != 0 && HISTORY[i].PIECE_CAPTURED != -1) {
+                std::cout << HISTORY[i].PIECE_CAPTURED << "    |    " << HISTORY_TRACKER << std::endl;
             }
         }
     }

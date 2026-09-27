@@ -53,16 +53,11 @@ struct Move {
 	int		target;
 };
 
-struct Move_log {
-	Move*	MOVE_LOG;
-	int*	tracker;
-};
-
 struct BoardState {
 	Move			move;
 	int				PIECE_CAPTURED;
 	unsigned int	CASTLING_RIGHTS : 4;
-	int				en_Pessant_SQUARE;
+	int				en_Pessant_SQUARE = -1;
 };
 
 struct HISTORY_BUNDLE {
@@ -82,7 +77,7 @@ struct CASTLING_BOOLS_LOG {
 	int		TRACKER = -1;
 };
 
-const int CASTLING_MASKS[120] = {
+const int	CASTLING_MASKS[120] = {
 	// 0 - 19 (Off-board)
 	15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
 	15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
