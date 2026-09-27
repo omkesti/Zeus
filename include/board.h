@@ -126,13 +126,14 @@ private:
         
         // ------- Adding Castling Rights --------
         HISTORY[HISTORY_TRACKER].CASTLING_RIGHTS = CASTLING_RIGHTS;
+        CASTLING_RIGHT_CHECK(pos, target);
 
         // ------- Adding/Playing EnPessant if done ------
         if (BOARD[pos] == ((WHITE_TURN) ? PIECES::W_PAWN : PIECES::B_PAWN))
         {
             if ((BOARD[target] == PIECES::EMPTY) &&
-                (((WHITE_TURN) ? (pos - target) : (target - pos)) == 11 ||
-                    ((WHITE_TURN) ? (pos - target) : (target - pos)) == 9))
+                (((WHITE_TURN) ? (pos - target) : (target - pos) ) == 11 ||
+                    ((WHITE_TURN) ? (pos - target) : (target - pos) ) == 9))
             {
                 HISTORY[HISTORY_TRACKER].en_Pessant_SQUARE = ((WHITE_TURN) ? (target + 10) : (target - 10));
                 BOARD[(WHITE_TURN) ? (target + 10) : (target - 10)] = PIECES::EMPTY;
@@ -145,7 +146,7 @@ private:
                 BOARD[target - 1] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
                 BOARD[target + 1] = PIECES::EMPTY;
             }
-            else if (pos - target) {
+            else if (pos - target == 2) {
                 BOARD[target + 1] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
                 BOARD[target - 2] = PIECES::EMPTY;
             }
@@ -221,11 +222,9 @@ public:
 
     bool MAKE_MOVE(Move move)
     {
-        if (((WHITE_TURN) ? isWhite(move.pos) : !isWhite(move.pos)) &&
-            (BOARD[move.pos] != PIECES::EMPTY && BOARD[move.pos] != PIECES::OFF) &&
+        if ((BOARD[move.pos] != PIECES::EMPTY && BOARD[move.pos] != PIECES::OFF) &&
             (BOARD[move.target] != PIECES::OFF || ((WHITE_TURN) ? !isWhite(move.target) : isWhite(move.target))))
         {           
-            CASTLING_RIGHT_CHECK(move.pos, move.target);
             UPDATE_MOVE(move.pos, move.target);
             return true;
         }
