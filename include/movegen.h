@@ -19,6 +19,9 @@ private:
 	const Move* MOVE_LOG;
 	const int*	MOVE_TRACKER;
 
+	const BoardState*	HISTORY;
+	const int*			HISTORY_TRACKER;
+
 	int			DIRECTIONS[8] = { -10, 1, 10, -1, -11, -9, 11, 9 };
 
 	bool isWhite(const int POS)
@@ -282,14 +285,14 @@ private:
 	{
 		if (wTURN)
 		{
-			if ((MOVE_LOG[*MOVE_TRACKER].pos >= 31 && MOVE_LOG[*MOVE_TRACKER].pos <= 38) &&
-				(MOVE_LOG[*MOVE_TRACKER].target == POS))
+			if ((HISTORY[*HISTORY_TRACKER].move.pos >= 31 && HISTORY[*HISTORY_TRACKER].move.pos <= 38) &&
+				(HISTORY[*HISTORY_TRACKER].move.target == POS))
 				return true;
 		}
 		else
 		{
-			if ((MOVE_LOG[*MOVE_TRACKER].pos >= 81 && MOVE_LOG[*MOVE_TRACKER].pos <= 88) &&
-				(MOVE_LOG[*MOVE_TRACKER].target == POS))
+			if ((HISTORY[*HISTORY_TRACKER].move.pos >= 81 && HISTORY[*HISTORY_TRACKER].move.pos <= 88) &&
+				(HISTORY[*HISTORY_TRACKER].move.target == POS))
 				return true;
 		}
 		return false;
@@ -496,12 +499,18 @@ private:
 public:
 	MOVE_GENERATOR() {}
 
-	MOVE_GENERATOR(const int* board, const bool* valid_bools, Move_log* move_get)
+	MOVE_GENERATOR(const int* board, 
+					const bool* valid_bools, 
+					//Move_log* move_get, 
+					HISTORY_BUNDLE* HISTORY_pack)
 	{
 		BOARD = board;
 		CASTLE_BOOLS = valid_bools;
-		MOVE_LOG = move_get->MOVE_LOG;
-		MOVE_TRACKER = move_get->tracker;
+		//MOVE_LOG = move_get->MOVE_LOG;
+		//MOVE_TRACKER = move_get->tracker;
+
+		HISTORY = HISTORY_pack->HISTORY;
+		HISTORY_TRACKER = HISTORY_pack->HISTORY_Tracker;
 	}
 
 	void GENERATE_ALL(const bool TURN)

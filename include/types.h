@@ -58,6 +58,18 @@ struct Move_log {
 	int*	tracker;
 };
 
+struct BoardState {
+	Move			move;
+	int				PIECE_CAPTURED;
+	unsigned int	CASTLING_RIGHTS;
+	int				en_Pessant_SQUARE;
+};
+
+struct HISTORY_BUNDLE {
+	BoardState*		HISTORY;
+	int*			HISTORY_Tracker;
+};
+
 struct CAPTURED_MATERIAL_LOG {
 	int		PIECE;
 	int		MOVE_NUM;
@@ -69,3 +81,10 @@ struct CASTLING_BOOLS_LOG {
 	int		BOOLS_CHANGED[2];
 	int		TRACKER = -1;
 };
+
+//struct BoardState {
+//	Move			move;
+//	int				PIECE_CAPTURED;
+//	unsigned int	CASTLING_RIGHTS;
+//	int				en_Pessant_SQUARE;
+//};

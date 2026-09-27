@@ -73,8 +73,11 @@ private:
         PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF,PIECES::OFF
     };
 
-    Move                    MOVE_LOG[512];
-    int                     MOVES_TRACKER = -1;
+    BoardState              HISTORY[512];
+    int                     HISTORY_TRACKER = -1;
+
+    //Move                    MOVE_LOG[512];
+    //int                     MOVE_TRACKER = -1;
 
     CAPTURED_MATERIAL_LOG   CAP_PIECE_LOG[64];
     int                     CAP_PIECE_TRACKER = -1;
@@ -82,8 +85,10 @@ private:
     CASTLING_BOOLS_LOG      CAST_BOOL_LOG[16];
     int                     CAST_BOOL_TRACKER = -1;
 
-    Move_log                Move_log_getter = { MOVE_LOG, &MOVES_TRACKER };
+    //Move_log                Move_log_getter = { MOVE_LOG, &MOVE_TRACKER };
     bool                    WHITE_TURN = true;
+
+    HISTORY_BUNDLE          HISTORY_getter = { HISTORY, &HISTORY_TRACKER };
 
     // whiteking_side | whitequeen_side | blackking_side | blackqueen_side
     bool                    VALID_CASTLE_BOOLS[4] = { true, true, true, true };
@@ -121,12 +126,12 @@ private:
     void UPDATE_MOVE(int pos, int target)
     {
         // ------ Adding move to the Move log -------
-        MOVE_LOG[++MOVES_TRACKER] = { BOARD[pos], pos, target };
+        HISTORY[++HISTORY_TRACKER].move = { BOARD[pos], pos, target };
         
         // ------ Push it to Captured Move log, if a piece is captured.
         if (BOARD[target] != PIECES::EMPTY)
         {
-            CAP_PIECE_LOG[++CAP_PIECE_TRACKER] = { BOARD[target], MOVES_TRACKER, target };
+            CAP_PIECE_LOG[++CAP_PIECE_TRACKER] = { BOARD[target], HISTORY_TRACKER, target };
         }
 
         // ------ Moving Piece physically on the Board -------
@@ -138,7 +143,7 @@ private:
                 (((WHITE_TURN) ? (pos - target) : (target - pos)) == 11 || 
                  ((WHITE_TURN) ? (pos - target) : (target - pos)) == 9))
             {
-                CAP_PIECE_LOG[++CAP_PIECE_TRACKER] = { BOARD[(WHITE_TURN) ? (target + 10) : (target - 10)], MOVES_TRACKER, ((WHITE_TURN) ? (target + 10) : (target - 10)) };
+                CAP_PIECE_LOG[++CAP_PIECE_TRACKER] = { BOARD[(WHITE_TURN) ? (target + 10) : (target - 10)], HISTORY_TRACKER, ((WHITE_TURN) ? (target + 10) : (target - 10)) };
                 BOARD[(WHITE_TURN) ? (target + 10) : (target - 10)] = PIECES::EMPTY;
             }
         }
@@ -246,16 +251,16 @@ public:
         std::cout << "    a b c d e f g h\n";
     }
 
-    void SHOW_MOVE_LOG()
+    void SHOW_HISTORY()
     {
         std::cout << "\n---- Move Log ----";
         std::cout << "\nPiece - From - To\n";
 
-        for (int i = 0; i <= MOVES_TRACKER; i++)
+        for (int i = 0; i <= HISTORY_TRACKER; i++)
         {
-            std::cout << MOVE_LOG[i].piece << "  |  " <<
-                MOVE_LOG[i].pos << "  |  " <<
-                MOVE_LOG[i].target << std::endl;
+            std::cout << HISTORY[i].move.piece << "  |  " <<
+                HISTORY[i].move.pos << "  |  " <<
+                HISTORY[i].move.target << std::endl;
         }
     }
 
@@ -269,22 +274,22 @@ public:
             int code = CASTLING_MOVE_UPDATE(move.pos);
             
             if (code == 3) {
-                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { MOVES_TRACKER + 1, {0,1}, 1 };
+                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { HISTORY_TRACKER + 1, {0,1}, 1 };
             }
             else if (code == -3) {
-                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { MOVES_TRACKER + 1, {2, 3}, 1 };
+                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { HISTORY_TRACKER + 1, {2, 3}, 1 };
             }
             else if (code == 1) {
-                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { MOVES_TRACKER + 1, {0}, 0 };
+                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { HISTORY_TRACKER + 1, {0}, 0 };
             }
             else if (code == 2) {
-                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { MOVES_TRACKER + 1, {1}, 0 };
+                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { HISTORY_TRACKER + 1, {1}, 0 };
             }
             else if (code == -1) {
-                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { MOVES_TRACKER + 1, {2}, 0 };
+                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { HISTORY_TRACKER + 1, {2}, 0 };
             }
             else if (code == -2) {
-                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { MOVES_TRACKER + 1, {3}, 0 };
+                CAST_BOOL_LOG[++CAST_BOOL_TRACKER] = { HISTORY_TRACKER + 1, {3}, 0 };
             }
             
             // ---- Actually updating the move ----
@@ -301,9 +306,9 @@ public:
     bool UNMAKE_MOVE()
     {
         WHITE_TURN = !WHITE_TURN;
-        if (MOVES_TRACKER == -1) return false;
+        if (HISTORY_TRACKER == -1) return false;
 
-        Move move = MOVE_LOG[MOVES_TRACKER];
+        Move move = HISTORY[HISTORY_TRACKER].move;
 
         // ---------- Updating physically on BOARD ---------
         
@@ -320,7 +325,7 @@ public:
         }
         
         // Check if a Piece was captured on this move
-        if (CAP_PIECE_TRACKER > -1 && CAP_PIECE_LOG[CAP_PIECE_TRACKER].MOVE_NUM == MOVES_TRACKER)
+        if (CAP_PIECE_TRACKER > -1 && CAP_PIECE_LOG[CAP_PIECE_TRACKER].MOVE_NUM == HISTORY_TRACKER)
         {
             if (move.target == CAP_PIECE_LOG[CAP_PIECE_TRACKER].target) 
             {
@@ -340,7 +345,7 @@ public:
         BOARD[move.pos] = move.piece;
 
         // ---------- Switching Castle bools -----------
-        if (CAST_BOOL_TRACKER > -1 && CAST_BOOL_LOG[CAST_BOOL_TRACKER].MOVE_NUM == MOVES_TRACKER) {
+        if (CAST_BOOL_TRACKER > -1 && CAST_BOOL_LOG[CAST_BOOL_TRACKER].MOVE_NUM == HISTORY_TRACKER) {
             for (int i = 0; 
                 i <= CAST_BOOL_LOG[CAST_BOOL_TRACKER].TRACKER; 
                 i++) 
@@ -351,7 +356,7 @@ public:
         }
 
         // ---------- Decrement the MOVES Tracker ------------
-        MOVES_TRACKER--;
+        HISTORY_TRACKER--;
 
         return true;
     }
@@ -380,8 +385,13 @@ public:
         return VALID_CASTLE_BOOLS;
     }
 
-    Move_log* GET_MOVE_LOG()
+    //Move_log* GET_MOVE_LOG()
+    //{
+    //    return &Move_log_getter;
+    //}
+
+    HISTORY_BUNDLE* GET_HISTORY()
     {
-        return &Move_log_getter;
+        return &HISTORY_getter;
     }
 };
