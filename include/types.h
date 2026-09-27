@@ -61,7 +61,7 @@ struct Move_log {
 struct BoardState {
 	Move			move;
 	int				PIECE_CAPTURED;
-	unsigned int	CASTLING_RIGHTS;
+	unsigned int	CASTLING_RIGHTS : 4;
 	int				en_Pessant_SQUARE;
 };
 
@@ -82,9 +82,38 @@ struct CASTLING_BOOLS_LOG {
 	int		TRACKER = -1;
 };
 
-//struct BoardState {
-//	Move			move;
-//	int				PIECE_CAPTURED;
-//	unsigned int	CASTLING_RIGHTS;
-//	int				en_Pessant_SQUARE;
-//};
+const int CASTLING_MASKS[120] = {
+	// 0 - 19 (Off-board)
+	15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
+	15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
+
+	// 20 - 29 (Rank 8: Black pieces start here)
+	// index 21(A8) = 14, index 25(E8) = 12, index 28(H8) = 13
+	15, 14, 15, 15, 15, 12, 15, 15, 13, 15,
+
+	// 30 - 39 (Rank 7)
+	15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
+
+	// 40 - 49 (Rank 6)
+	15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
+
+	// 50 - 59 (Rank 5)
+	15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
+
+	// 60 - 69 (Rank 4)
+	15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
+
+	// 70 - 79 (Rank 3)
+	15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
+
+	// 80 - 89 (Rank 2)
+	15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
+
+	// 90 - 99 (Rank 1: White pieces start here)
+	// index 91(A1) = 11, index 95(E1) = 3, index 98(H1) = 7
+	15, 11, 15, 15, 15,  3, 15, 15,  7, 15,
+
+	// 100 - 119 (Off-board)
+	15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
+	15, 15, 15, 15, 15, 15, 15, 15, 15, 15
+};

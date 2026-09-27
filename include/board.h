@@ -76,22 +76,19 @@ private:
     BoardState              HISTORY[512];
     int                     HISTORY_TRACKER = -1;
 
-    //Move                    MOVE_LOG[512];
-    //int                     MOVE_TRACKER = -1;
-
     CAPTURED_MATERIAL_LOG   CAP_PIECE_LOG[64];
     int                     CAP_PIECE_TRACKER = -1;
 
     CASTLING_BOOLS_LOG      CAST_BOOL_LOG[16];
     int                     CAST_BOOL_TRACKER = -1;
 
-    //Move_log                Move_log_getter = { MOVE_LOG, &MOVE_TRACKER };
     bool                    WHITE_TURN = true;
 
     HISTORY_BUNDLE          HISTORY_getter = { HISTORY, &HISTORY_TRACKER };
 
     // whiteking_side | whitequeen_side | blackking_side | blackqueen_side
     bool                    VALID_CASTLE_BOOLS[4] = { true, true, true, true };
+    unsigned int            CASTLING_RIGHTS : 4 = 0b1111;
 
     bool isWhite(const int POS)
     {
@@ -168,6 +165,12 @@ private:
         WHITE_TURN = !WHITE_TURN;
     }
 
+    void CASTLING_RIGHT_CHECK(const int pos, const int target)
+    {
+        CASTLING_RIGHTS &= CASTLING_MASKS[pos];
+        CASTLING_RIGHTS &= CASTLING_MASKS[target];
+    }
+    
     int CASTLING_MOVE_UPDATE(int pos)
     {
         if ((VALID_CASTLE_BOOLS[0] || VALID_CASTLE_BOOLS[1]) &&
@@ -270,6 +273,8 @@ public:
             (BOARD[move.pos] != PIECES::EMPTY && BOARD[move.pos] != PIECES::OFF) &&
             (BOARD[move.target] != PIECES::OFF || ((WHITE_TURN) ? !isWhite(move.target) : isWhite(move.target))))
         {           
+            CASTLING_RIGHT_CHECK(move.pos, move.target);
+            
             // ---- Add to Caslting Move log ----
             int code = CASTLING_MOVE_UPDATE(move.pos);
             
@@ -384,11 +389,6 @@ public:
     {
         return VALID_CASTLE_BOOLS;
     }
-
-    //Move_log* GET_MOVE_LOG()
-    //{
-    //    return &Move_log_getter;
-    //}
 
     HISTORY_BUNDLE* GET_HISTORY()
     {

@@ -16,9 +16,6 @@ private:
 	Move		GENERATED_MOVE_LOG[256];
 	int			GENERATED_MOVE_TRACKER = -1;
 
-	const Move* MOVE_LOG;
-	const int*	MOVE_TRACKER;
-
 	const BoardState*	HISTORY;
 	const int*			HISTORY_TRACKER;
 
@@ -501,13 +498,10 @@ public:
 
 	MOVE_GENERATOR(const int* board, 
 					const bool* valid_bools, 
-					//Move_log* move_get, 
 					HISTORY_BUNDLE* HISTORY_pack)
 	{
 		BOARD = board;
 		CASTLE_BOOLS = valid_bools;
-		//MOVE_LOG = move_get->MOVE_LOG;
-		//MOVE_TRACKER = move_get->tracker;
 
 		HISTORY = HISTORY_pack->HISTORY;
 		HISTORY_TRACKER = HISTORY_pack->HISTORY_Tracker;
@@ -566,7 +560,7 @@ public:
 		}
 	}
 
-	void SHOW_ALLMOVES()
+	void SHOW_GENERATED_MOVES()
 	{
 		std::cout << "\n---- Move Gen Log ----";
 		std::cout << "\nPiece - From - To\n";
