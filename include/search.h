@@ -14,7 +14,7 @@ private:
 	MOVE_GENERATOR*	GENERATOR;
 
 	// ------------- Important variables defined from BOARD and MOVEGEN classes ------------
-	//const int* BOARD = CHESS.GET_BOARD();
+
 
 	// ------------- Methods ------------
 	bool isWhite(const int POS)
@@ -65,6 +65,31 @@ private:
 		}
 
 		return SCORE;
+	}
+
+	int IS_VALID_MOVE(Move move)
+	{
+		// ------ Make Move -------
+		CHESS->MAKE_MOVE(move);
+
+		// ------ Check if the King is left under attack -------
+		int KING = (CHESS->WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING;
+
+		for (int POS = 21; POS < 99; POS++)
+		{
+			if (CHESS->BOARD[POS] == PIECES::EMPTY || CHESS->BOARD[POS] == PIECES::OFF) continue;
+
+			if (CHESS->BOARD[POS] == KING) 
+			{
+				// Illegal move (KING left under check)
+				if (GENERATOR->CHECK_ATTACK(POS))
+				{
+					CHESS->UNMAKE_MOVE();
+					return false;
+				}
+				else { return true; }
+			}
+		}
 	}
 
 public:
