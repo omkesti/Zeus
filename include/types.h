@@ -77,6 +77,19 @@ struct CASTLING_BOOLS_LOG {
 	int		TRACKER = -1;
 };
 
+struct Node {
+	int data;
+
+	Node* left;
+	Node* right;
+
+	Node(int data) {
+		this->data = data;
+		left = nullptr;
+		right = nullptr;
+	}
+};
+
 const int	CASTLING_MASKS[120] = {
 	// 0 - 19 (Off-board)
 	15, 15, 15, 15, 15, 15, 15, 15, 15, 15,

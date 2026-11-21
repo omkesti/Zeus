@@ -11,7 +11,7 @@
 class SEARCH {
 private:
 	CHESS_BOARD*		CHESS;
-	MOVE_GENERATOR*	GENERATOR;
+	MOVE_GENERATOR*		GENERATOR;
 
 	// ------------- Important variables defined from BOARD and MOVEGEN classes ------------
 
@@ -67,7 +67,7 @@ private:
 		return SCORE;
 	}
 
-	int IS_VALID_MOVE(Move move)
+	bool IS_VALID_MOVE(Move move)
 	{
 		// ------ Make Move -------
 		CHESS->MAKE_MOVE(move);
@@ -79,7 +79,7 @@ private:
 		{
 			if (CHESS->BOARD[POS] == PIECES::EMPTY || CHESS->BOARD[POS] == PIECES::OFF) continue;
 
-			if (CHESS->BOARD[POS] == KING) 
+			if (CHESS->BOARD[POS] == KING)
 			{
 				// Illegal move (KING left under check)
 				if (GENERATOR->CHECK_ATTACK(POS))
@@ -92,6 +92,11 @@ private:
 		}
 	}
 
+	Node* GAME_TREE_BUILDER(int depth)
+	{
+		//Node* root = new Node();
+	}
+
 public:
 	SEARCH(CHESS_BOARD* CHESS, MOVE_GENERATOR* GEN)
 	{
@@ -99,8 +104,11 @@ public:
 		this->GENERATOR =	GEN;
 	}
 
-	void FIND_BEST_MOVE()
+	Move FIND_BEST_MOVE()
 	{
+		// Build tree
+
+		// Minimax Algo
 
 	}
 

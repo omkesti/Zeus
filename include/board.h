@@ -180,7 +180,7 @@ private:
 
 public:
 
-    const int* GET_BOARD() 
+    int* GET_BOARD() 
     {
         return BOARD;
     }

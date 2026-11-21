@@ -9,17 +9,17 @@
 class MOVE_GENERATOR {
 	friend class SEARCH;
 private:
-	const int*	BOARD;
-	bool		wTURN = true;
-	const bool* CASTLE_BOOLS;
+	const int*			BOARD;
+	bool				wTURN = true;
+	const bool*			CASTLE_BOOLS;
 
-	Move		GENERATED_MOVE_LOG[256];
-	int			GENERATED_MOVE_TRACKER = -1;
+	Move				GENERATED_MOVE_LOG[256];
+	int					GENERATED_MOVE_TRACKER = -1;
 
 	const BoardState*	HISTORY;
 	const int*			HISTORY_TRACKER;
 
-	int			DIRECTIONS[8] = { -10, 1, 10, -1, -11, -9, 11, 9 };
+	int					DIRECTIONS[8] = { -10, 1, 10, -1, -11, -9, 11, 9 };
 
 	bool isWhite(const int POS)
 	{
@@ -347,7 +347,7 @@ private:
 		else return false;
 	}
 
-	// Attack Check
+	// ---- Attack Check ----
 	bool CHECK_ATTACK(const int POS)
 	{
 		//CHECK_QUEEN(POS);
@@ -446,6 +446,7 @@ private:
 			return true;
 		else return false;
 	}
+	// ----------------------
 
 	// Piece checks
 	bool CHECK_ROOK_OR_QUEEN(int target)

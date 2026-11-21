@@ -33,6 +33,8 @@ ipch/
 *.VC.db
 *.VC.VC.opendb
 *.vcxproj.user
+*.vcxproj.filters
+*.vcxproj
 
 # Generated binaries
 *.exe
