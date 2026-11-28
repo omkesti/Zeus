@@ -14,6 +14,7 @@ public:
 		std::list<Node*> lst;
 		Move move;
 		int data;
+		bool isMAX;
 
 		Node(int data) : data{ data } {}
 	};
@@ -51,6 +52,7 @@ public:
 
 		for (int i = 0; i < size; ++i)
 		{
+			state->isMAX = (CHESS->GET_TURN()) ? true : false;
 			CHESS->MAKE_MOVE(MOVES[i]);
 
 			int data = (CHESS->GET_TURN()) ? INT_MIN : INT_MAX;
@@ -58,7 +60,7 @@ public:
 			state->lst.emplace_front(next);
 			next->move = MOVES[i];
 
-			BUILD(GENERATOR, --depth, next);
+			BUILD(GENERATOR, depth - 1, next);
 			CHESS->UNMAKE_MOVE();
 		}
 

@@ -2,6 +2,7 @@
 
 // BUILT-IN
 #include <iostream>
+#include <climits>
 
 // TYPES
 #include "types.h"
@@ -27,14 +28,48 @@ private:
 
 	void MINIMAX_ALPHABETA() {}
 
-	Move MINIMAX(GAME_TREE && TREE, int DEPTH)
+	Move MINIMAX(GAME_TREE & TREE, int DEPTH)
 	{
-		return GET_BEST(TREE.get_ROOT(), DEPTH);
+		Move temp = { INT_MIN, INT_MIN, INT_MIN };
+		GET_BEST_MOVE(temp, TREE.get_ROOT(), DEPTH);
+
+		return temp;
 	}
 
-	Move GET_BEST(GAME_TREE::Node* state = nullptr, int DEPTH)
+	int GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state = nullptr, int DEPTH = 5)
 	{
+		if (DEPTH == 1) return state->data;
 
+		int MIN_MAX_VAL = (state->isMAX) ? INT_MIN : INT_MAX;
+
+		struct MINMAX {
+			static int MAX(int data, int MIN_MAX, Move & move, Move & temp)
+			{
+				if (data > MIN_MAX) {
+					temp = move;
+					return data;
+				}
+				else return MIN_MAX;
+			}
+
+			static int MIN(int data, int MIN_MAX, Move& move, Move& temp)
+			{
+				if (data < MIN_MAX) {
+					temp = move;
+					return data;
+				}
+				else return MIN_MAX;
+			}
+		};
+
+		for (auto NODE: state->lst)
+		{
+			int data = GET_BEST_MOVE(temp, NODE, DEPTH - 1);
+			MIN_MAX_VAL = (state->isMAX) ? MINMAX::MAX(data, MIN_MAX_VAL, NODE->move, temp) : 
+				MINMAX::MIN(data, MIN_MAX_VAL, NODE->move, temp);
+		}
+
+		return MIN_MAX_VAL;
 	}
 
 	bool IS_VALID_MOVE(Move move)
@@ -64,8 +99,9 @@ private:
 
 	GAME_TREE* GAME_TREE_BUILDER(int depth)
 	{
-		GAME_TREE TREE(*CHESS);
-		TREE.BUILD_GAMETREE(5, GENERATOR);
+		GAME_TREE* TREE = new GAME_TREE(*CHESS);
+		TREE->BUILD_GAMETREE(5, GENERATOR);
+		return TREE;
 	}
 
 public:
@@ -83,6 +119,16 @@ public:
 		GAME_TREE* TREE = GAME_TREE_BUILDER(DEPTH);
 
 		Move FINAL_MOVE = MINIMAX(*TREE, DEPTH);
+		return FINAL_MOVE;
+	}
+
+	void SHOW_BEST_MOVE(int DEPTH)
+	{
+		std::cout << "---- Best Move predicted ----" << std::endl;
+		Move move = FIND_BEST_MOVE(DEPTH);
+		std::cout << move.piece << "  |  "
+			<< move.pos << "  |  "
+			<< move.target << std::endl;
 	}
 
 	void DISPLAY_SCORE()
