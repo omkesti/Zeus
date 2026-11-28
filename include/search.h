@@ -7,6 +7,7 @@
 #include "types.h"
 #include "board.h"
 #include "movegen.h"
+#include "gametree.h"
 
 class SEARCH {
 private:
@@ -26,46 +27,6 @@ private:
 
 	void MINIMAX_ALPHABETA() {}
 
-	int EVALUATE()
-	{
-		int SCORE = 0;
-		CHESS_BOARD CHESS = *(this->CHESS);
-
-		for (int POS = 21; POS < 99; POS++)
-		{
-			if (CHESS.BOARD[POS] == PIECES::EMPTY || CHESS.BOARD[POS] == PIECES::OFF) continue;
-			
-			switch (CHESS.BOARD[POS])
-			{
-			case PIECES::W_PAWN: SCORE += MATERIAL::PAWN;
-				break;
-			case PIECES::W_KNIGHT: SCORE += MATERIAL::KNIGHT;
-				break;
-			case PIECES::W_BISHOP: SCORE += MATERIAL::BISHOP;
-				break;
-			case PIECES::W_ROOK: SCORE += MATERIAL::ROOK;
-				break;
-			case PIECES::W_QUEEN: SCORE += MATERIAL::QUEEN;
-				break;
-			case PIECES::W_KING: SCORE += MATERIAL::KING;
-				break;
-			case PIECES::B_PAWN: SCORE -= MATERIAL::PAWN;
-				break;
-			case PIECES::B_KNIGHT: SCORE -= MATERIAL::KNIGHT;
-				break;
-			case PIECES::B_BISHOP: SCORE -= MATERIAL::BISHOP;
-				break;
-			case PIECES::B_ROOK: SCORE -= MATERIAL::ROOK;
-				break;
-			case PIECES::B_QUEEN: SCORE -= MATERIAL::QUEEN;
-				break;
-			case PIECES::B_KING: SCORE -= MATERIAL::KING;
-				break;
-			}
-		}
-
-		return SCORE;
-	}
 
 	bool IS_VALID_MOVE(Move move)
 	{
@@ -94,7 +55,8 @@ private:
 
 	Node* GAME_TREE_BUILDER(int depth)
 	{
-		//Node* root = new Node();
+		GAME_TREE TREE(*CHESS);
+		TREE.BUILD_GAMETREE(5, GENERATOR);
 	}
 
 public:
@@ -106,16 +68,17 @@ public:
 
 	Move FIND_BEST_MOVE()
 	{
-		// Build tree
+		// 1. Build tree
+		// 2. Minimax Algo
 
-		// Minimax Algo
 
 	}
 
 	void DISPLAY_SCORE()
 	{
+		EVALUATE eval(*CHESS);
 		std::cout << "\n------------------------------------------------------" << std::endl;
-		std::cout << "SCORE: " << EVALUATE() << std::endl;
+		std::cout << "SCORE: " << eval.GET_EVAL() << std::endl;
 		std::cout << "------------------------------------------------------" << std::endl;
 	}
 };

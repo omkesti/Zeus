@@ -7,6 +7,39 @@
 // defined
 #include "types.h"
 
+#include <iostream>
+#include <string>
+
+// Piece art: 3 lines, exactly 7 chars each.
+// '#' is replaced with the piece letter (UPPERCASE = white, lowercase = black)
+static const char* ART_PAWN[3] = { "       ",
+                                     "   O   ",
+                                     "  /#\\  " };
+
+static const char* ART_KNIGHT[3] = { "  /\\_  ",
+                                     " /#  \\ ",
+                                     " /___| " };
+
+static const char* ART_BISHOP[3] = { "   ^   ",
+                                     "  (#)  ",
+                                     "  /_\\  " };
+
+static const char* ART_ROOK[3] = { "  ^^^  ",
+                                     " |_#_| ",
+                                     " /___\\ " };
+
+static const char* ART_QUEEN[3] = { " \\ | / ",
+                                     "  (#)  ",
+                                     "  /_\\  " };
+
+static const char* ART_KING[3] = { "  _+_  ",
+                                     "  (#)  ",
+                                     "  /_\\  " };
+
+static const char* ART_EMPTY[3] = { "       ",
+                                     "       ",
+                                     "       " };
+
 class CHESS_BOARD
 {
     friend class SEARCH;
@@ -112,6 +145,29 @@ private:
         default: return 'X';
         }
     }
+    
+    std::string PIECE_ART(int piece, int line) {
+        const char** art = nullptr;
+
+        switch (piece)
+        {
+        case PIECES::W_PAWN:   case PIECES::B_PAWN:   art = (const char**)ART_PAWN;   break;
+        case PIECES::W_KNIGHT: case PIECES::B_KNIGHT: art = (const char**)ART_KNIGHT; break;
+        case PIECES::W_BISHOP: case PIECES::B_BISHOP: art = (const char**)ART_BISHOP; break;
+        case PIECES::W_ROOK:   case PIECES::B_ROOK:   art = (const char**)ART_ROOK;   break;
+        case PIECES::W_QUEEN:  case PIECES::B_QUEEN:  art = (const char**)ART_QUEEN;  break;
+        case PIECES::W_KING:   case PIECES::B_KING:   art = (const char**)ART_KING;   break;
+        default:                                      art = (const char**)ART_EMPTY;  break;
+        }
+
+        std::string s = art[line];
+
+        // Replace '#' with the colour-specific letter (reuses your PIECE_MAP)
+        for (char& c : s)
+            if (c == '#') c = PIECE_MAP(piece);
+
+        return s;
+    }
 
     void UPDATE_MOVE(int pos, int target)
     {
@@ -188,23 +244,30 @@ public:
     void SHOW_BOARD() {
         clearScreen();
 
-        std::cout << "  +-----------------+\n";
+        const std::string border = "    +-------+-------+-------+-------+-------+-------+-------+-------+\n";
+
+        std::cout << border;
 
         for (int rank = 2; rank <= 9; rank++)
         {
-            std::cout << 10 - rank << " | ";
-
-            for (int file = 1; file <= 8; file++)
+            for (int line = 0; line < 3; line++)
             {
-                int sq = rank * 10 + file;
-                std::cout << PIECE_MAP(BOARD[sq]) << ' ';
-            }
+                // Rank label on the middle line only
+                if (line == 1) std::cout << "  " << (10 - rank) << " ";
+                else           std::cout << "    ";
 
-            std::cout << "| " << '\n';
+                for (int file = 1; file <= 8; file++)
+                {
+                    int sq = rank * 10 + file;
+                    std::cout << '|' << PIECE_ART(BOARD[sq], line);
+                }
+                std::cout << "|\n";
+            }
+            std::cout << border;
         }
 
-        std::cout << "  +-----------------+\n";
-        std::cout << "    a b c d e f g h\n";
+        std::cout << "\n";
+        std::cout << "       a       b       c       d       e       f       g       h\n";
     }
 
     void SHOW_HISTORY()
