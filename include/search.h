@@ -27,6 +27,15 @@ private:
 
 	void MINIMAX_ALPHABETA() {}
 
+	Move MINIMAX(GAME_TREE && TREE, int DEPTH)
+	{
+		return GET_BEST(TREE.get_ROOT(), DEPTH);
+	}
+
+	Move GET_BEST(GAME_TREE::Node* state = nullptr, int DEPTH)
+	{
+
+	}
 
 	bool IS_VALID_MOVE(Move move)
 	{
@@ -53,7 +62,7 @@ private:
 		}
 	}
 
-	Node* GAME_TREE_BUILDER(int depth)
+	GAME_TREE* GAME_TREE_BUILDER(int depth)
 	{
 		GAME_TREE TREE(*CHESS);
 		TREE.BUILD_GAMETREE(5, GENERATOR);
@@ -66,12 +75,14 @@ public:
 		this->GENERATOR =	GEN;
 	}
 
-	Move FIND_BEST_MOVE()
+	Move FIND_BEST_MOVE(int DEPTH)
 	{
 		// 1. Build tree
 		// 2. Minimax Algo
 
+		GAME_TREE* TREE = GAME_TREE_BUILDER(DEPTH);
 
+		Move FINAL_MOVE = MINIMAX(*TREE, DEPTH);
 	}
 
 	void DISPLAY_SCORE()

@@ -364,4 +364,9 @@ public:
     {
         return &HISTORY_getter;
     }
+
+    void RESET_BOARD()
+    {
+        while (HISTORY_TRACKER != -1) { UNMAKE_MOVE(); }
+    }
 };

@@ -572,4 +572,8 @@ public:
 				GENERATED_MOVE_LOG[i].target << std::endl;
 		}
 	}
+
+	GENERATED_MOVES_BUNDLE GET_GENERATED_MOVES() {
+		return { GENERATED_MOVE_LOG, GENERATED_MOVE_TRACKER };
+	}
 };

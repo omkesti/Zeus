@@ -65,6 +65,11 @@ struct HISTORY_BUNDLE {
 	int*			HISTORY_Tracker;
 };
 
+struct GENERATED_MOVES_BUNDLE {
+	Move* MOVES;
+	int size;
+};
+
 struct CAPTURED_MATERIAL_LOG {
 	int		PIECE;
 	int		MOVE_NUM;
