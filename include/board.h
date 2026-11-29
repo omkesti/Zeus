@@ -245,7 +245,7 @@ public:
     }
     
     void SHOW_BOARD() {
-        //clearScreen();
+        clearScreen();
 
         const std::string border = "    +-------+-------+-------+-------+-------+-------+-------+-------+\n";
 
@@ -270,7 +270,7 @@ public:
         }
 
         //std::cout << "\n";
-        std::cout << "       a       b       c       d       e       f       g       h\n";
+        std::cout << "       a       b       c       d       e       f       g       h\n\n";
     }
 
     void SHOW_HISTORY()
@@ -289,7 +289,7 @@ public:
     bool MAKE_MOVE(Move move)
     {
         if ((BOARD[move.pos] != PIECES::EMPTY && BOARD[move.pos] != PIECES::OFF) &&
-            (BOARD[move.target] != PIECES::OFF || ((WHITE_TURN) ? !isWhite(move.target) : isWhite(move.target))))
+            (BOARD[move.target] != PIECES::OFF))
         {           
             UPDATE_MOVE(move.pos, move.target);
             return true;

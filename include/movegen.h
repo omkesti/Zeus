@@ -78,10 +78,10 @@ private:
 	void GENERATE_KING(const int POS)
 	{
 		// castling moves
-		if ((wTURN) ? CASTLE_BOOLS[0] : CASTLE_BOOLS[2])
+		if ((wTURN) ? HISTORY[*HISTORY_TRACKER].CASTLING_RIGHTS & 0b1000 : HISTORY[*HISTORY_TRACKER].CASTLING_RIGHTS & 0b0010)
 			KING_SIDE_CASTLING(POS);
 		
-		if ((wTURN) ? CASTLE_BOOLS[1] : CASTLE_BOOLS[3])
+		if ((wTURN) ? HISTORY[*HISTORY_TRACKER].CASTLING_RIGHTS & 0b0100 : HISTORY[*HISTORY_TRACKER].CASTLING_RIGHTS & 0b0001)
 			QUEEN_SIDE_CASTLING(POS);
 
 		// Moves
@@ -214,7 +214,7 @@ private:
 		int dir = (wTURN) ? DIRECTIONS[0] : DIRECTIONS[2];
 		for (int i = 1; i <= steps; i++)
 		{
-			if (BOARD[POS + dir] == PIECES::EMPTY)
+			if (BOARD[POS + (i * dir)] == PIECES::EMPTY)
 				ADD_MOVE(POS, POS + (i * dir));
 			else
 				break;
@@ -262,6 +262,10 @@ private:
 		int left = DIRECTIONS[3];
 		int right = DIRECTIONS[1];
 
+		if ((BOARD[POS + left] == PIECES::EMPTY) && 
+			(BOARD[POS + right] == PIECES::EMPTY)) 
+			return;
+
 		if ((wTURN) ? !isWhite(POS + left) : isWhite(POS + left))
 		{
 			int alpha = (wTURN) ? left + DIRECTIONS[0] : left + DIRECTIONS[2];
@@ -280,17 +284,21 @@ private:
 
 	bool CHECK_LAST_PAWNMOVE(const int POS)
 	{
-		if (wTURN)
-		{
-			if ((HISTORY[*HISTORY_TRACKER].move.pos >= 31 && HISTORY[*HISTORY_TRACKER].move.pos <= 38) &&
-				(HISTORY[*HISTORY_TRACKER].move.target == POS))
-				return true;
-		}
-		else
-		{
-			if ((HISTORY[*HISTORY_TRACKER].move.pos >= 81 && HISTORY[*HISTORY_TRACKER].move.pos <= 88) &&
-				(HISTORY[*HISTORY_TRACKER].move.target == POS))
-				return true;
+		if (*HISTORY_TRACKER > -1) {
+			if (wTURN)
+			{
+				if ((HISTORY[*HISTORY_TRACKER].move.pos >= 31 && HISTORY[*HISTORY_TRACKER].move.pos <= 38) &&
+					(HISTORY[*HISTORY_TRACKER].move.target == POS) && 
+					(BOARD[POS] == PIECES::B_PAWN))
+					return true;
+			}
+			else
+			{
+				if ((HISTORY[*HISTORY_TRACKER].move.pos >= 81 && HISTORY[*HISTORY_TRACKER].move.pos <= 88) &&
+					(HISTORY[*HISTORY_TRACKER].move.target == POS) &&
+					(BOARD[POS] == PIECES::W_PAWN))
+					return true;
+			}
 		}
 		return false;
 	}
@@ -486,12 +494,13 @@ private:
 	// common attack check functions
 	bool IS_ATTACKER(const int target)
 	{
-		if (BOARD[target] == PIECES::OFF) 
+		if (BOARD[target] == PIECES::OFF)
 			return false;
 		else if (BOARD[target] == PIECES::EMPTY)
 			return false;
 		else if ((wTURN) ? !isWhite(target) : isWhite(target))
 			return true;
+		else return false;
 	}
 
 public:
@@ -574,6 +583,6 @@ public:
 	}
 
 	GENERATED_MOVES_BUNDLE GET_GENERATED_MOVES() {
-		return { GENERATED_MOVE_LOG, GENERATED_MOVE_TRACKER };
+		return { GENERATED_MOVE_LOG, GENERATED_MOVE_TRACKER+1 };
 	}
 };

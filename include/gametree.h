@@ -65,9 +65,9 @@ public:
 
 			int data = (CHESS->GET_TURN()) ? INT_MIN : INT_MAX;
 			Node* next = new Node(data);
-			state->isMAX = (CHESS->GET_TURN()) ? true : false;
-			state->lst.emplace_front(next);
+			next->isMAX = (CHESS->GET_TURN()) ? true : false;
 			next->move = MOVES[i];
+			state->lst.emplace_front(next);
 
 			BUILD(next, depth - 1);
 			CHESS->UNMAKE_MOVE();

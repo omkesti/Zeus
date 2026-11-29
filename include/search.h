@@ -79,7 +79,7 @@ private:
 	bool IS_VALID_MOVE(Move move)
 	{
 		// ------ Make Move -------
-		CHESS->MAKE_MOVE(move);
+		if (!CHESS->MAKE_MOVE(move)) return false;
 
 		// ------ Check if the King is left under attack -------
 		int KING = (CHESS->WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING;
@@ -96,7 +96,10 @@ private:
 					CHESS->UNMAKE_MOVE();
 					return false;
 				}
-				else { return true; }
+				else {
+					CHESS->UNMAKE_MOVE();
+					return true; 
+				}
 			}
 		}
 	}
@@ -104,7 +107,7 @@ private:
 	GAME_TREE* GAME_TREE_BUILDER(int depth)
 	{
 		GAME_TREE* TREE = new GAME_TREE(*CHESS);
-		TREE->BUILD_GAMETREE(5);
+		TREE->BUILD_GAMETREE(depth);
 		return TREE;
 	}
 

@@ -4,20 +4,15 @@
 #include <vector>
 
 // chess
-#include "../include/types.h"
-#include "../include/board.h"
+#include "../src/board.cpp"
 #include "../include/movegen.h"
 #include "../include/search.h"
 
 using namespace std;
 
-int main() 
+void
+void test(CHESS_BOARD & CHESS)
 {
-	CHESS_BOARD CHESS;
-	MOVE_GENERATOR GEN(CHESS.GET_BOARD(), CHESS.GET_CASTLE_BOOLS(), CHESS.GET_HISTORY());
-	SEARCH ENGINE(&CHESS, &GEN);
-	CHESS.SHOW_BOARD();
-
 	CHESS.MAKE_MOVE({ PIECES::W_PAWN, POS::E2, POS::E4 });
 	CHESS.SHOW_BOARD();
 	CHESS.MAKE_MOVE({ PIECES::B_PAWN, POS::D7, POS::D5 });
@@ -53,13 +48,39 @@ int main()
 	//CHESS.SHOW_BOARD();
 
 	//ENGINE.EVALUATE();
+}
 
-	ENGINE.SHOW_BEST_MOVE(5);
+int main() 
+{	//MOVE_GENERATOR GEN(CHESS.GET_BOARD(), CHESS.GET_CASTLE_BOOLS(), CHESS.GET_HISTORY());
+	//SEARCH ENGINE(&CHESS, &GEN);
+	cout << "ZEUS CHESS ENGINE:" << endl;
+
+	while (true) {
+
+		SHOW_BOARD();
+
+		int choice = -1;
+
+		cout << "Choose: " << endl;
+		cout << "1. Start new game: " << endl;
+		cout << "2. Continue." << endl;
+		cout << "3. exit" << endl;
+
+		cout << "Your Choice: ";
+		cin >> choice;
+
+		switch (choice) {
+		case 1: {
+			START_NEW_GAME(CHESS);
+		}
+		}
+	}
+	
+	ENGINE.SHOW_BEST_MOVE(4);
 	CHESS.SHOW_HISTORY();
 	ENGINE.DISPLAY_SCORE();
 
 	CHESS.SHOW_BOARD();
-	//GEN.SHOW_GENERATED_MOVES();
 
 	CHESS.SHOW_CAPTURED_MOVE();
 	return 0;
