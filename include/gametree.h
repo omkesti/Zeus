@@ -20,55 +20,55 @@ public:
 	};
 
 public:
-	GAME_TREE(CHESS_BOARD& board) : BOARD{ board.GET_BOARD() }, CHESS{ &board } {
+	GAME_TREE(CHESS_BOARD& board) : BOARD{ board.GET_BOARD() }, CHESS{ &board }, root{ nullptr } {
 		EVALUATION_engine.set_board(BOARD);
 	}
 
 	Node* get_ROOT() { return this->root; }
 	
-	void BUILD_GAMETREE(int depth, MOVE_GENERATOR* GENERATOR) 
+	void BUILD_GAMETREE(int depth) 
 	{
-		BUILD(GENERATOR, depth, this->root);
+		BUILD(this->root, depth);
 	}
 	
-	void BUILD(MOVE_GENERATOR* GENERATOR, int depth = 5, Node* state = nullptr)
+	void BUILD(Node*& state, int depth = 5)
 	{
+		if (state == nullptr)
+		{
+			int data = (CHESS->GET_TURN()) ? INT_MIN : INT_MAX;
+			state = new Node(data);
+			state->isMAX = (CHESS->GET_TURN()) ? true : false;
+		}
+		
 		if (depth == 1) {
 			state->data = EVALUATION_engine.GET_EVAL();
 			return;
 		}
-
-		if (state == nullptr)
-		{
-			int data = (CHESS->GET_TURN()) ? INT_MIN : INT_MAX;
-			Node* curr = new Node(data);
-			state = curr;
-		}
 		
-		GENERATOR->GENERATE_ALL(CHESS->GET_TURN());
-		GENERATED_MOVES_BUNDLE GEN_BUNDLE = GENERATOR->GET_GENERATED_MOVES();
+		MOVE_GENERATOR GEN(CHESS->GET_BOARD(), CHESS->GET_CASTLE_BOOLS(), CHESS->GET_HISTORY());
+		GEN.GENERATE_ALL(CHESS->GET_TURN());
+		GENERATED_MOVES_BUNDLE GEN_BUNDLE = GEN.GET_GENERATED_MOVES();
 		Move* MOVES = GEN_BUNDLE.MOVES;
 		int size = GEN_BUNDLE.size;
 
 		for (int i = 0; i < size; ++i)
 		{
-			state->isMAX = (CHESS->GET_TURN()) ? true : false;
-			CHESS->MAKE_MOVE(MOVES[i]);
+			if (!CHESS->MAKE_MOVE(MOVES[i])) continue;
 
 			int data = (CHESS->GET_TURN()) ? INT_MIN : INT_MAX;
 			Node* next = new Node(data);
+			state->isMAX = (CHESS->GET_TURN()) ? true : false;
 			state->lst.emplace_front(next);
 			next->move = MOVES[i];
 
-			BUILD(GENERATOR, depth - 1, next);
+			BUILD(next, depth - 1);
 			CHESS->UNMAKE_MOVE();
 		}
-
 	}
 
 private:
-	Node* root = nullptr;
-	int* BOARD = nullptr;
+	Node* root;
+	int* BOARD;
 	CHESS_BOARD* CHESS;
 
 	EVALUATE EVALUATION_engine;

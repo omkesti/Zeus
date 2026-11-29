@@ -28,10 +28,12 @@ private:
 
 	void MINIMAX_ALPHABETA() {}
 
-	Move MINIMAX(GAME_TREE & TREE, int DEPTH)
+	Move MINIMAX(GAME_TREE* TREE, int DEPTH)
 	{
 		Move temp = { INT_MIN, INT_MIN, INT_MIN };
-		GET_BEST_MOVE(temp, TREE.get_ROOT(), DEPTH);
+		GAME_TREE::Node* nd = TREE->get_ROOT();
+		if (nd == nullptr) std::cout << "null";
+		GET_BEST_MOVE(temp, TREE->get_ROOT(), DEPTH);
 
 		return temp;
 	}
@@ -64,6 +66,8 @@ private:
 
 		for (auto NODE: state->lst)
 		{
+			if (NODE == nullptr) 
+				continue;
 			int data = GET_BEST_MOVE(temp, NODE, DEPTH - 1);
 			MIN_MAX_VAL = (state->isMAX) ? MINMAX::MAX(data, MIN_MAX_VAL, NODE->move, temp) : 
 				MINMAX::MIN(data, MIN_MAX_VAL, NODE->move, temp);
@@ -100,7 +104,7 @@ private:
 	GAME_TREE* GAME_TREE_BUILDER(int depth)
 	{
 		GAME_TREE* TREE = new GAME_TREE(*CHESS);
-		TREE->BUILD_GAMETREE(5, GENERATOR);
+		TREE->BUILD_GAMETREE(5);
 		return TREE;
 	}
 
@@ -118,7 +122,7 @@ public:
 
 		GAME_TREE* TREE = GAME_TREE_BUILDER(DEPTH);
 
-		Move FINAL_MOVE = MINIMAX(*TREE, DEPTH);
+		Move FINAL_MOVE = MINIMAX(TREE, DEPTH);
 		return FINAL_MOVE;
 	}
 
