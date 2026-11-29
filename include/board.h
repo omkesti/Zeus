@@ -174,6 +174,9 @@ private:
         // NEW LOGIC
         HISTORY_TRACKER++;
 
+        // ------- Reset en-pessant tracker ------
+        HISTORY[HISTORY_TRACKER].en_Pessant_SQUARE = -1;
+
         // ------- Adding move to History --------
         HISTORY[HISTORY_TRACKER].move = { BOARD[pos], pos, target };
 
@@ -242,7 +245,7 @@ public:
     }
     
     void SHOW_BOARD() {
-        clearScreen();
+        //clearScreen();
 
         const std::string border = "    +-------+-------+-------+-------+-------+-------+-------+-------+\n";
 
@@ -266,7 +269,7 @@ public:
             std::cout << border;
         }
 
-        std::cout << "\n";
+        //std::cout << "\n";
         std::cout << "       a       b       c       d       e       f       g       h\n";
     }
 
@@ -321,7 +324,7 @@ public:
                 BOARD[move.target + 1] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
                 BOARD[move.target - 1] = PIECES::EMPTY;
             }
-            else if (move.pos - move.target) {
+            else if (move.pos - move.target == 2) {
                 BOARD[move.target - 2] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
                 BOARD[move.target + 1] = PIECES::EMPTY;
             }

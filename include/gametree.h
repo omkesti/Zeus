@@ -53,7 +53,15 @@ public:
 
 		for (int i = 0; i < size; ++i)
 		{
-			if (!CHESS->MAKE_MOVE(MOVES[i])) continue;
+			if (!CHESS->MAKE_MOVE(MOVES[i])) {
+				std::cout << "Invalid move at:\nPiece: " << MOVES[i].piece << std::endl
+					<< "From: " << MOVES[i].pos << std::endl
+					<< "To: " << MOVES[i].target << std::endl
+					<< BOARD[MOVES[i].pos]
+					<< " -> " << BOARD[MOVES[i].target] << std::endl
+					<< "DEPTH: " << depth << std::endl;
+				continue;
+			}
 
 			int data = (CHESS->GET_TURN()) ? INT_MIN : INT_MAX;
 			Node* next = new Node(data);
