@@ -19,6 +19,35 @@ public:
 		Node(int data) : data{ data } {}
 	};
 
+	bool IS_VALID_MOVE(Move move, MOVE_GENERATOR* GENERATOR)
+	{
+		// ------ Make Move -------
+		if (!CHESS->MAKE_MOVE(move)) return false;
+
+		// ------ Check if the King is left under attack -------
+		int KING = (CHESS->GET_TURN()) ? PIECES::W_KING : PIECES::B_KING;
+
+		for (int POS = 21; POS < 99; POS++)
+		{
+			int* BOARD = CHESS->GET_BOARD();
+			if (BOARD[POS] == PIECES::EMPTY || BOARD[POS] == PIECES::OFF) continue;
+
+			if (BOARD[POS] == KING)
+			{
+				// Illegal move (KING left under check)
+				if (GENERATOR->CHECK_ATTACK(POS))
+				{
+					CHESS->UNMAKE_MOVE();
+					return false;
+				}
+				else {
+					CHESS->UNMAKE_MOVE();
+					return true;
+				}
+			}
+		}
+	}
+
 public:
 	GAME_TREE(CHESS_BOARD& board) : BOARD{ board.GET_BOARD() }, CHESS{ &board }, root{ nullptr } {
 		EVALUATION_engine.set_board(BOARD);
@@ -45,7 +74,7 @@ public:
 			return;
 		}
 		
-		MOVE_GENERATOR GEN(CHESS->GET_BOARD(), CHESS->GET_CASTLE_BOOLS(), CHESS->GET_HISTORY());
+		MOVE_GENERATOR GEN(CHESS->GET_BOARD(), CHESS->GET_HISTORY());
 		GEN.GENERATE_ALL(CHESS->GET_TURN());
 		GENERATED_MOVES_BUNDLE GEN_BUNDLE = GEN.GET_GENERATED_MOVES();
 		Move* MOVES = GEN_BUNDLE.MOVES;
@@ -54,12 +83,18 @@ public:
 		for (int i = 0; i < size; ++i)
 		{
 			if (!CHESS->MAKE_MOVE(MOVES[i])) {
-				std::cout << "Invalid move at:\nPiece: " << MOVES[i].piece << std::endl
-					<< "From: " << MOVES[i].pos << std::endl
-					<< "To: " << MOVES[i].target << std::endl
-					<< BOARD[MOVES[i].pos]
-					<< " -> " << BOARD[MOVES[i].target] << std::endl
-					<< "DEPTH: " << depth << std::endl;
+				//std::cout << "Invalid move at:\nPiece: " << MOVES[i].piece << std::endl
+				//	<< "From: " << MOVES[i].pos << std::endl
+				//	<< "To: " << MOVES[i].target << std::endl
+				//	<< BOARD[MOVES[i].pos]
+				//	<< " -> " << BOARD[MOVES[i].target] << std::endl
+				//	<< "DEPTH: " << depth << std::endl;
+				continue;
+			}
+
+			if (!IS_VALID_MOVE(MOVES[i], &GEN))
+			{
+				CHESS->UNMAKE_MOVE();
 				continue;
 			}
 
