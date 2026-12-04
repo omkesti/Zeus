@@ -495,7 +495,7 @@ MOVE_GENERATOR::MOVE_GENERATOR(const int* board,
 		HISTORY_TRACKER = HISTORY_pack->HISTORY_Tracker;
 	}
 
-	void MOVE_GENERATOR::GENERATE_ALL(const bool TURN)
+void MOVE_GENERATOR::GENERATE_ALL(const bool TURN)
 	{
 		// TURN holds bool value
 		// TURN = 1 ----- White move
@@ -548,7 +548,7 @@ MOVE_GENERATOR::MOVE_GENERATOR(const int* board,
 		}
 	}
 
-	void MOVE_GENERATOR::SHOW_GENERATED_MOVES()
+void MOVE_GENERATOR::SHOW_GENERATED_MOVES()
 	{
 		std::cout << "\n---- Move Gen Log ----";
 		std::cout << "\nPiece - From - To\n";
@@ -560,7 +560,7 @@ MOVE_GENERATOR::MOVE_GENERATOR(const int* board,
 		}
 	}
 
-	GENERATED_MOVES_BUNDLE MOVE_GENERATOR::GET_GENERATED_MOVES() {
+GENERATED_MOVES_BUNDLE MOVE_GENERATOR::GET_GENERATED_MOVES() {
 		return { GENERATED_MOVE_LOG, GENERATED_MOVE_TRACKER + 1 };
 	}
 

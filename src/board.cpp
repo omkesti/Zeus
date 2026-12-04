@@ -123,12 +123,12 @@ void CHESS_BOARD::clearScreen() {
     std::cout << "\033[H\033[2J\033[3J" << std::flush;
 }
 
-    int* CHESS_BOARD::GET_BOARD()
+int* CHESS_BOARD::GET_BOARD()
     {
         return BOARD;
     }
 
-    void CHESS_BOARD::SHOW_BOARD() {
+void CHESS_BOARD::SHOW_BOARD() {
         clearScreen();
 
         const std::string border = "    +-------+-------+-------+-------+-------+-------+-------+-------+\n";
@@ -157,7 +157,7 @@ void CHESS_BOARD::clearScreen() {
         std::cout << "       a       b       c       d       e       f       g       h\n\n";
     }
 
-    void CHESS_BOARD::SHOW_HISTORY()
+void CHESS_BOARD::SHOW_HISTORY()
     {
         std::cout << "\n---- Move Log ----";
         std::cout << "\nPiece - From - To\n";
@@ -170,7 +170,7 @@ void CHESS_BOARD::clearScreen() {
         }
     }
 
-    bool CHESS_BOARD::MAKE_MOVE(Move move)
+bool CHESS_BOARD::MAKE_MOVE(Move move)
     {
         if ((BOARD[move.pos] != PIECES::EMPTY && BOARD[move.pos] != PIECES::OFF) &&
             (BOARD[move.target] != PIECES::OFF))
@@ -185,7 +185,7 @@ void CHESS_BOARD::clearScreen() {
         }
     }
 
-    bool CHESS_BOARD::UNMAKE_MOVE()
+bool CHESS_BOARD::UNMAKE_MOVE()
     {
         // NEW LOGIC
 
@@ -226,7 +226,7 @@ void CHESS_BOARD::clearScreen() {
         return true;
     }
 
-    void CHESS_BOARD::SHOW_CAPTURED_MOVE()
+void CHESS_BOARD::SHOW_CAPTURED_MOVE()
     {
         std::cout << "\n ----------- Captured Piece Log -----------\n";
 
@@ -237,22 +237,22 @@ void CHESS_BOARD::clearScreen() {
         }
     }
 
-    bool CHESS_BOARD::GET_TURN()
+bool CHESS_BOARD::GET_TURN()
     {
         return WHITE_TURN;
     }
 
-    const bool* CHESS_BOARD::GET_CASTLE_BOOLS()
+const bool* CHESS_BOARD::GET_CASTLE_BOOLS()
     {
         return VALID_CASTLE_BOOLS;
     }
 
-    HISTORY_BUNDLE* CHESS_BOARD::GET_HISTORY()
+HISTORY_BUNDLE* CHESS_BOARD::GET_HISTORY()
     {
         return &HISTORY_getter;
     }
 
-    void CHESS_BOARD::RESET_BOARD()
+void CHESS_BOARD::RESET_BOARD()
     {
         while (HISTORY_TRACKER > -1) { UNMAKE_MOVE(); }
     }

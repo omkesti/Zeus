@@ -27,8 +27,6 @@ private:
 
 	int GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state = nullptr, int DEPTH = 5);
 
-	bool IS_VALID_MOVE(Move move);
-
 	GAME_TREE* GAME_TREE_BUILDER(int depth);
 
 public:

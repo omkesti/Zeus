@@ -36,14 +36,9 @@ public:
 			{
 				// Illegal move (KING left under check)
 				if (GENERATOR->CHECK_ATTACK(POS))
-				{
-					CHESS->UNMAKE_MOVE();
 					return false;
-				}
-				else {
-					CHESS->UNMAKE_MOVE();
+				else
 					return true;
-				}
 			}
 		}
 	}
@@ -92,11 +87,11 @@ public:
 				continue;
 			}
 
-			if (!IS_VALID_MOVE(MOVES[i], &GEN))
-			{
-				CHESS->UNMAKE_MOVE();
-				continue;
-			}
+			//if (!IS_VALID_MOVE(MOVES[i], &GEN))
+			//{
+			//	CHESS->UNMAKE_MOVE();
+			//	continue;
+			//}
 
 			int data = (CHESS->GET_TURN()) ? INT_MIN : INT_MAX;
 			Node* next = new Node(data);

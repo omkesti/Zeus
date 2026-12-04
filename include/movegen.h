@@ -21,12 +21,7 @@ private:
 
 	int					DIRECTIONS[8] = { -10, 1, 10, -1, -11, -9, 11, 9 };
 
-	bool isWhite(const int POS)
-	{
-		if (BOARD[POS] >= 1 && BOARD[POS] <= 6)
-			return true;
-		else return false;
-	}
+	bool isWhite(const int POS);
 
 	// Pieces
 	void GENERATE_ROOK(const int POS);

@@ -4,7 +4,7 @@
 #include <vector>
 
 // chess
-#include "../src/board.cpp"
+#include "../include/board.h"
 #include "../include/movegen.h"
 #include "../include/search.h"
 
@@ -15,6 +15,11 @@ MOVE_GENERATOR GENERATOR(CHESS.GET_BOARD(), CHESS.GET_HISTORY());
 SEARCH ENGINE(&CHESS, &GENERATOR);
 
 void START_NEW_GAME(char play);
+
+void ENGINE_MOVE();
+bool PLAYER_MOVE();
+bool CHECK_PLAYER_MOVE(int from, int to);
+
 void test(CHESS_BOARD & CHESS)
 {
 	CHESS.MAKE_MOVE({ PIECES::W_PAWN, POS::E2, POS::E4 });
@@ -64,7 +69,7 @@ int main()
 
 	while (true) {
 
-		SHOW_BOARD();
+		CHESS.SHOW_BOARD();
 
 		int choice = -1;
 
@@ -85,9 +90,9 @@ int main()
 			START_NEW_GAME(isW);
 		}
 
-		case 2: {
-			CONTINUE();
-		}
+		//case 2: {
+		//	CONTINUE();
+		//}
 		}
 	}
 	
@@ -101,13 +106,65 @@ int main()
 
 void START_NEW_GAME(char play)
 {
-	RESET_BOARD();
+	CHESS.RESET_BOARD();
 
 	while (true) {
-		SHOW_BOARD();
+		cout << "-------- // ZEUS CHESS ENGINE \\\\--------- " << endl << endl;
+		CHESS.SHOW_BOARD();
 
 		if (play == 'b') {
+			ENGINE_MOVE();			                                                
+			PLAYER_MOVE();
+		}
+		else {
+			if (!PLAYER_MOVE()) continue;
 			ENGINE_MOVE();
 		}
 	}
+}
+
+void ENGINE_MOVE()
+{
+	CHESS.MAKE_MOVE(ENGINE.FIND_BEST_MOVE(5));
+}
+
+bool PLAYER_MOVE()
+{
+	Move move;
+	int to, from;
+	
+	cout << "\nEnter your move (FORMAT: POS= 'TO FROM'): ";
+	cout << "\n---------------------------------------------\n";
+	cout << "> ";
+	cin >> from >> to;
+	cout << "\n---------------------------------------------\n";
+
+	if (!CHECK_PLAYER_MOVE(from, to))
+	{
+		cout << "Invalid move played. Please try again..." << endl;
+		return false;
+	}
+
+	move = { CHESS.GET_BOARD()[from], from, to };
+
+	CHESS.MAKE_MOVE(move);
+	return true;
+}
+
+bool CHECK_PLAYER_MOVE(int from, int to)
+{
+	GENERATOR.GENERATE_ALL(CHESS.GET_TURN());
+	GENERATED_MOVES_BUNDLE GEN_BUNDLE = GENERATOR.GET_GENERATED_MOVES();
+	Move* MOVES = GEN_BUNDLE.MOVES;
+	bool isValid = false;
+
+	for (int i = 0; i < GEN_BUNDLE.size; i++)
+	{
+		if (MOVES[i].pos == from && MOVES[i].target == to) {
+			isValid = true;
+			break;
+		}
+	}
+
+	return isValid;
 }

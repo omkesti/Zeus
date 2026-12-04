@@ -1,8 +1,7 @@
 #include <iostream>
 
 #include "../include/search.h"
-#include "board.cpp"
-#include "movegen.cpp"
+#include "../include/gametree.h"
 
 bool SEARCH::isWhite(const int POS)
 {
@@ -23,7 +22,7 @@ Move SEARCH::MINIMAX(GAME_TREE* TREE, int DEPTH)
 	return temp;
 }
 
-int SEARCH::GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state = nullptr, int DEPTH = 5)
+int SEARCH::GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state, int DEPTH)
 {
 	if (DEPTH == 1) return state->data;
 
@@ -61,34 +60,6 @@ int SEARCH::GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state = nullptr, int DEPT
 	return MIN_MAX_VAL;
 }
 
-bool SEARCH::IS_VALID_MOVE(Move move)
-{
-	// ------ Make Move -------
-	if (!CHESS->MAKE_MOVE(move)) return false;
-
-	// ------ Check if the King is left under attack -------
-	int KING = (CHESS->WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING;
-
-	for (int POS = 21; POS < 99; POS++)
-	{
-		if (CHESS->BOARD[POS] == PIECES::EMPTY || CHESS->BOARD[POS] == PIECES::OFF) continue;
-
-		if (CHESS->BOARD[POS] == KING)
-		{
-			// Illegal move (KING left under check)
-			if (GENERATOR->CHECK_ATTACK(POS))
-			{
-				CHESS->UNMAKE_MOVE();
-				return false;
-			}
-			else {
-				CHESS->UNMAKE_MOVE();
-				return true;
-			}
-		}
-	}
-}
-
 GAME_TREE* SEARCH::GAME_TREE_BUILDER(int depth)
 {
 	GAME_TREE* TREE = new GAME_TREE(*CHESS);
@@ -102,7 +73,7 @@ SEARCH::SEARCH(CHESS_BOARD* CHESS, MOVE_GENERATOR* GEN)
 		this->GENERATOR = GEN;
 	}
 
-	Move SEARCH::FIND_BEST_MOVE(int DEPTH)
+Move SEARCH::FIND_BEST_MOVE(int DEPTH)
 	{
 		// 1. Build tree
 		// 2. Minimax Algo
@@ -113,7 +84,7 @@ SEARCH::SEARCH(CHESS_BOARD* CHESS, MOVE_GENERATOR* GEN)
 		return FINAL_MOVE;
 	}
 
-	void SEARCH::SHOW_BEST_MOVE(int DEPTH)
+void SEARCH::SHOW_BEST_MOVE(int DEPTH)
 	{
 		std::cout << "---- Best Move predicted ----" << std::endl;
 		Move move = FIND_BEST_MOVE(DEPTH);
@@ -122,7 +93,7 @@ SEARCH::SEARCH(CHESS_BOARD* CHESS, MOVE_GENERATOR* GEN)
 			<< move.target << std::endl;
 	}
 
-	void SEARCH::DISPLAY_SCORE()
+void SEARCH::DISPLAY_SCORE()
 	{
 		EVALUATE eval(*CHESS);
 		std::cout << "\n------------------------------------------------------" << std::endl;
