@@ -10,7 +10,11 @@
 
 using namespace std;
 
-void
+CHESS_BOARD CHESS;
+MOVE_GENERATOR GENERATOR(CHESS.GET_BOARD(), CHESS.GET_HISTORY());
+SEARCH ENGINE(&CHESS, &GENERATOR);
+
+void START_NEW_GAME(char play);
 void test(CHESS_BOARD & CHESS)
 {
 	CHESS.MAKE_MOVE({ PIECES::W_PAWN, POS::E2, POS::E4 });
@@ -53,7 +57,10 @@ void test(CHESS_BOARD & CHESS)
 int main() 
 {	//MOVE_GENERATOR GEN(CHESS.GET_BOARD(), CHESS.GET_CASTLE_BOOLS(), CHESS.GET_HISTORY());
 	//SEARCH ENGINE(&CHESS, &GEN);
-	cout << "ZEUS CHESS ENGINE:" << endl;
+	cout << "-------- // ZEUS CHESS ENGINE \\\\--------- " << endl;
+	cout << "Press any key to start...";
+	char x;
+	cin >> x;
 
 	while (true) {
 
@@ -71,17 +78,36 @@ int main()
 
 		switch (choice) {
 		case 1: {
-			START_NEW_GAME(CHESS);
+			char isW = '\n';
+			cout << endl << "White or Black (w/b): ";
+			cin >> isW;
+
+			START_NEW_GAME(isW);
+		}
+
+		case 2: {
+			CONTINUE();
 		}
 		}
 	}
 	
-	ENGINE.SHOW_BEST_MOVE(4);
 	CHESS.SHOW_HISTORY();
-	ENGINE.DISPLAY_SCORE();
 
 	CHESS.SHOW_BOARD();
 
 	CHESS.SHOW_CAPTURED_MOVE();
 	return 0;
+}
+
+void START_NEW_GAME(char play)
+{
+	RESET_BOARD();
+
+	while (true) {
+		SHOW_BOARD();
+
+		if (play == 'b') {
+			ENGINE_MOVE();
+		}
+	}
 }
