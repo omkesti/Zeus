@@ -59,7 +59,7 @@ void test(CHESS_BOARD & CHESS)
 	//ENGINE.EVALUATE();
 }
 
-int main() 
+int main()
 {	//MOVE_GENERATOR GEN(CHESS.GET_BOARD(), CHESS.GET_CASTLE_BOOLS(), CHESS.GET_HISTORY());
 	//SEARCH ENGINE(&CHESS, &GEN);
 	cout << "-------- // ZEUS CHESS ENGINE \\\\--------- " << endl;
@@ -111,6 +111,9 @@ void START_NEW_GAME(char play)
 	while (true) {
 		cout << "-------- // ZEUS CHESS ENGINE \\\\--------- " << endl << endl;
 		CHESS.SHOW_BOARD();
+
+		ENGINE.DISPLAY_SCORE();
+		CHESS.SHOW_HISTORY();
 
 		if (play == 'b') {
 			ENGINE_MOVE();			                                                

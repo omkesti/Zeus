@@ -15,33 +15,31 @@ void SEARCH::MINIMAX_ALPHABETA() {}
 Move SEARCH::MINIMAX(GAME_TREE* TREE, int DEPTH)
 {
 	Move temp = { INT_MIN, INT_MIN, INT_MIN };
-	GAME_TREE::Node* nd = TREE->get_ROOT();
-	if (nd == nullptr) std::cout << "null";
-	GET_BEST_MOVE(temp, TREE->get_ROOT(), DEPTH);
+	GET_BEST_MOVE(temp, TREE->get_ROOT(), DEPTH, DEPTH);
 
 	return temp;
 }
 
-int SEARCH::GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state, int DEPTH)
+int SEARCH::GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state, int DEPTH, int max_DEPTH)
 {
 	if (DEPTH == 1) return state->data;
 
 	int MIN_MAX_VAL = (state->isMAX) ? INT_MIN : INT_MAX;
 
 	struct MINMAX {
-		static int MAX(int data, int MIN_MAX, Move& move, Move& temp)
+		static int MAX(int data, int MIN_MAX, Move& move, Move& temp, int DEPTH, int max_DEPTH)
 		{
 			if (data > MIN_MAX) {
-				temp = move;
+				if (DEPTH == max_DEPTH) temp = move;
 				return data;
 			}
 			else return MIN_MAX;
 		}
 
-		static int MIN(int data, int MIN_MAX, Move& move, Move& temp)
+		static int MIN(int data, int MIN_MAX, Move& move, Move& temp, int DEPTH, int max_DEPTH)
 		{
 			if (data < MIN_MAX) {
-				temp = move;
+				if (DEPTH == max_DEPTH) temp = move;
 				return data;
 			}
 			else return MIN_MAX;
@@ -52,9 +50,9 @@ int SEARCH::GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state, int DEPTH)
 	{
 		if (NODE == nullptr)
 			continue;
-		int data = GET_BEST_MOVE(temp, NODE, DEPTH - 1);
-		MIN_MAX_VAL = (state->isMAX) ? MINMAX::MAX(data, MIN_MAX_VAL, NODE->move, temp) :
-			MINMAX::MIN(data, MIN_MAX_VAL, NODE->move, temp);
+		int data = GET_BEST_MOVE(temp, NODE, DEPTH - 1, max_DEPTH);
+		MIN_MAX_VAL = (state->isMAX) ? MINMAX::MAX(data, MIN_MAX_VAL, NODE->move, temp, DEPTH, max_DEPTH) :
+			MINMAX::MIN(data, MIN_MAX_VAL, NODE->move, temp, DEPTH, max_DEPTH);
 	}
 
 	return MIN_MAX_VAL;

@@ -173,7 +173,7 @@ void CHESS_BOARD::SHOW_HISTORY()
 bool CHESS_BOARD::MAKE_MOVE(Move move)
     {
         if ((BOARD[move.pos] != PIECES::EMPTY && BOARD[move.pos] != PIECES::OFF) &&
-            (BOARD[move.target] != PIECES::OFF))
+            (BOARD[move.target] != PIECES::OFF) && ((WHITE_TURN) ? isWhite(move.pos) : !isWhite(move.pos)))
         {
             UPDATE_MOVE(move.pos, move.target);
             return true;

@@ -25,7 +25,7 @@ private:
 
 	Move MINIMAX(GAME_TREE* TREE, int DEPTH);
 
-	int GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state = nullptr, int DEPTH = 5);
+	int GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state = nullptr, int DEPTH = 5, int max_DEPTH = 5);
 
 	GAME_TREE* GAME_TREE_BUILDER(int depth);
 
