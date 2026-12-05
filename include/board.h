@@ -150,4 +150,10 @@ public:
     HISTORY_BUNDLE* GET_HISTORY();
 
     void RESET_BOARD();
+
+    std::string mailboxToSquare(int mailboxIndex);
+
+    int squareToMailbox(const std::string& square);
+
+    std::string pieceToString(int piece);
 };

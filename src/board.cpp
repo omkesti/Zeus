@@ -164,9 +164,9 @@ void CHESS_BOARD::SHOW_HISTORY()
 
         for (int i = 0; i <= HISTORY_TRACKER; i++)
         {
-            std::cout << HISTORY[i].move.piece << "  |  " <<
-                HISTORY[i].move.pos << "  |  " <<
-                HISTORY[i].move.target << std::endl;
+            std::cout << pieceToString(HISTORY[i].move.piece) << "  |  " <<
+                mailboxToSquare(HISTORY[i].move.pos) << "  |  " <<
+                mailboxToSquare(HISTORY[i].move.target) << std::endl;
         }
     }
 
@@ -257,9 +257,60 @@ void CHESS_BOARD::RESET_BOARD()
         while (HISTORY_TRACKER > -1) { UNMAKE_MOVE(); }
     }
 
+std::string CHESS_BOARD::mailboxToSquare(int mailboxIndex) {
+    int fileNumber = mailboxIndex % 10;
+    int rankNumber = 10 - (mailboxIndex / 10);
 
+    if (fileNumber < 1 || fileNumber > 8 ||
+        rankNumber < 1 || rankNumber > 8) {
+        throw std::invalid_argument("Invalid mailbox index");
+    }
 
+    char file = 'a' + fileNumber - 1;
+    char rank = '0' + rankNumber;
 
+    return std::string(1, file) + rank;
+}
+
+int CHESS_BOARD::squareToMailbox(const std::string& square) {
+    if (square.size() != 2)
+        throw std::invalid_argument("Invalid square format");
+
+    char file = square[0];
+    char rank = square[1];
+
+    if (file < 'a' || file > 'h' || rank < '1' || rank > '8')
+        throw std::invalid_argument("Invalid chess square");
+
+    int fileNumber = file - 'a' + 1;
+    int rankNumber = rank - '0';
+
+    return (10 - rankNumber) * 10 + fileNumber;
+}
+
+std::string CHESS_BOARD::pieceToString(int piece) {
+    switch (piece) {
+    case PIECES::EMPTY:    return "EMPTY";
+    case PIECES::OFF:      return "OFF";
+
+    case PIECES::W_PAWN:   return "W_PAWN";
+    case PIECES::W_KNIGHT: return "W_KNIGHT";
+    case PIECES::W_BISHOP: return "W_BISHOP";
+    case PIECES::W_ROOK:   return "W_ROOK";
+    case PIECES::W_QUEEN:  return "W_QUEEN";
+    case PIECES::W_KING:   return "W_KING";
+
+    case PIECES::B_PAWN:   return "B_PAWN";
+    case PIECES::B_KNIGHT: return "B_KNIGHT";
+    case PIECES::B_BISHOP: return "B_BISHOP";
+    case PIECES::B_ROOK:   return "B_ROOK";
+    case PIECES::B_QUEEN:  return "B_QUEEN";
+    case PIECES::B_KING:   return "B_KING";
+
+    default:
+        return "UNKNOWN";
+    }
+}
 
 
 

@@ -48,6 +48,29 @@ public:
 		EVALUATION_engine.set_board(BOARD);
 	}
 
+	~GAME_TREE()
+	{
+		DESTROY_GAMETREE(root);
+		root = nullptr;
+	}
+
+	void clear()
+	{
+		DESTROY_GAMETREE(root);
+		root = nullptr;
+	}
+	
+	void DESTROY_GAMETREE(Node* node)
+	{
+		if (node == nullptr) return;
+		
+		for (auto curr : node->lst)
+		{
+			DESTROY_GAMETREE(curr);
+			delete curr;
+		}
+	}
+
 	Node* get_ROOT() { return this->root; }
 	
 	void BUILD_GAMETREE(int depth) 

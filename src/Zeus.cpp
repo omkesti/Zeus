@@ -134,14 +134,17 @@ void ENGINE_MOVE()
 bool PLAYER_MOVE()
 {
 	Move move;
-	int to, from;
+	string sto, sfrom;
 	
 	cout << "\nEnter your move (FORMAT: POS= 'TO FROM'): ";
 	cout << "\n---------------------------------------------\n";
 	cout << "> ";
-	cin >> from >> to;
+	cin >> sfrom >> sto;
 	cout << "\n---------------------------------------------\n";
 
+	int from = CHESS.squareToMailbox(sfrom);
+	int to = CHESS.squareToMailbox(sto);
+	
 	if (!CHECK_PLAYER_MOVE(from, to))
 	{
 		cout << "Invalid move played. Please try again..." << endl;
