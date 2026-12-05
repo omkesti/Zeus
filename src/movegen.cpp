@@ -369,8 +369,9 @@ bool MOVE_GENERATOR::SLIDING_CHECK(const int POS)
 					return true;
 				else break;
 			}
-			else if (((wTURN) ? isWhite(POS + current_target) : !isWhite(POS + current_target)) ||
-				BOARD[POS + current_target] == PIECES::OFF)
+			else if ((BOARD[POS + current_target] == PIECES::OFF || 
+				((wTURN) ? isWhite(POS + current_target) : !isWhite(POS + current_target))) && 
+				BOARD[POS + current_target] != PIECES::EMPTY)
 				break;
 		}
 	}

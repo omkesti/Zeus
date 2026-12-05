@@ -16,9 +16,6 @@ Move SEARCH::MINIMAX(GAME_TREE* TREE, int DEPTH)
 {
 	Move temp = { INT_MIN, INT_MIN, INT_MIN };
 	GET_BEST_MOVE(temp, TREE->get_ROOT(), DEPTH, DEPTH);
-
-	
-
 	return temp;
 }
 
@@ -78,9 +75,9 @@ Move SEARCH::FIND_BEST_MOVE(int DEPTH)
 		// 1. Build tree
 		// 2. Minimax Algo
 
-		GAME_TREE* TREE = GAME_TREE_BUILDER(DEPTH);
+		GAME_TREE* TREE = GAME_TREE_BUILDER(DEPTH + 1);
 
-		Move FINAL_MOVE = MINIMAX(TREE, DEPTH);
+		Move FINAL_MOVE = MINIMAX(TREE, DEPTH + 1);
 
 		TREE->clear();
 		return FINAL_MOVE;

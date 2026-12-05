@@ -21,8 +21,8 @@ public:
 
 	bool IS_VALID_MOVE(Move move, MOVE_GENERATOR* GENERATOR)
 	{
-		// ------ Make Move -------
-		if (!CHESS->MAKE_MOVE(move)) return false;
+		//// ------ Make Move -------
+		//if (!CHESS->MAKE_MOVE(move)) return false;
 
 		// ------ Check if the King is left under attack -------
 		int KING = (CHESS->GET_TURN()) ? PIECES::W_KING : PIECES::B_KING;
@@ -78,7 +78,7 @@ public:
 		BUILD(this->root, depth);
 	}
 	
-	void BUILD(Node*& state, int depth = 5)
+	void BUILD(Node*& state, int depth)
 	{
 		if (state == nullptr)
 		{
