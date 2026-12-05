@@ -21,14 +21,14 @@ Move SEARCH::MINIMAX(GAME_TREE* TREE, int DEPTH)
 
 int SEARCH::GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state, int DEPTH, int max_DEPTH)
 {
-	if (DEPTH == 1) return state->data;
+	if (DEPTH == 1 || state->lst.empty()) return state->data;
 
 	int MIN_MAX_VAL = (state->isMAX) ? INT_MIN : INT_MAX;
 
 	struct MINMAX {
 		static int MAX(int data, int MIN_MAX, Move& move, Move& temp, int DEPTH, int max_DEPTH)
 		{
-			if (data > MIN_MAX) {
+			if (data >= MIN_MAX) {
 				if (DEPTH == max_DEPTH) temp = move;
 				return data;
 			}
@@ -37,7 +37,7 @@ int SEARCH::GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state, int DEPTH, int max
 
 		static int MIN(int data, int MIN_MAX, Move& move, Move& temp, int DEPTH, int max_DEPTH)
 		{
-			if (data < MIN_MAX) {
+			if (data <= MIN_MAX) {
 				if (DEPTH == max_DEPTH) temp = move;
 				return data;
 			}

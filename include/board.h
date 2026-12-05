@@ -156,9 +156,4 @@ public:
     int squareToMailbox(const std::string& square);
 
     std::string pieceToString(int piece);
-
-    void CHANGE_TURN()
-    {
-        WHITE_TURN = !WHITE_TURN;
-    }
 };

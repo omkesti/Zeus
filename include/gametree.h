@@ -19,27 +19,34 @@ public:
 		Node(int data) : data{ data } {}
 	};
 
-	bool IS_VALID_MOVE(Move move, MOVE_GENERATOR* GENERATOR)
+	int findKing(bool isTurnWhite)
 	{
-		//// ------ Make Move -------
-		//if (!CHESS->MAKE_MOVE(move)) return false;
-
-		// ------ Check if the King is left under attack -------
-		int KING = (!CHESS->GET_TURN()) ? PIECES::W_KING : PIECES::B_KING;
-		int* BOARD = CHESS->GET_BOARD();
-		
+		int KING = (isTurnWhite) ? PIECES::W_KING : PIECES::B_KING;
 		for (int POS = 21; POS < 99; POS++)
 		{
 			if (BOARD[POS] == PIECES::EMPTY || BOARD[POS] == PIECES::OFF) continue;
 
 			if (BOARD[POS] == KING)
 			{
-				// Illegal move (KING left under check)
-				if (GENERATOR->CHECK_ATTACK(POS, !CHESS->GET_TURN()))
-					return false;
-				else
-					return true;
+				return POS;
 			}
+		}
+
+		return -1;
+	}
+	
+	bool IS_VALID_MOVE(Move move, MOVE_GENERATOR* GENERATOR)
+	{
+		// ------ Check if the King is left under attack -------
+		int KING_POS = findKing(!CHESS->GET_TURN());
+
+		if (KING_POS != -1)
+		{
+			// Illegal move (KING left under check)
+			if (GENERATOR->CHECK_ATTACK(KING_POS, !CHESS->GET_TURN()))
+				return false;
+			else
+				return true;
 		}
 
 		return false;
@@ -103,12 +110,6 @@ public:
 		for (int i = 0; i < size; ++i)
 		{
 			if (!CHESS->MAKE_MOVE(MOVES[i])) {
-				//std::cout << "Invalid move at:\nPiece: " << MOVES[i].piece << std::endl
-				//	<< "From: " << MOVES[i].pos << std::endl
-				//	<< "To: " << MOVES[i].target << std::endl
-				//	<< BOARD[MOVES[i].pos]
-				//	<< " -> " << BOARD[MOVES[i].target] << std::endl
-				//	<< "DEPTH: " << depth << std::endl;
 				continue;
 			}
 
@@ -126,6 +127,22 @@ public:
 
 			BUILD(next, depth - 1);
 			CHESS->UNMAKE_MOVE();
+		}
+
+		// Empty lst handling...
+		if (state->lst.empty())
+		{
+			int KING_POS = findKing(CHESS->GET_TURN());
+			if (KING_POS != -1) { 
+				if (GEN.CHECK_ATTACK(KING_POS, CHESS->GET_TURN())) // checkmate
+				{
+					constexpr int Checkmate_score = 100000;
+					state->data = (CHESS->GET_TURN()) ? -(Checkmate_score + depth) : (Checkmate_score + depth);
+				}
+				else { // stalemate
+					state->data = 0;
+				}
+			}
 		}
 	}
 

@@ -10,10 +10,12 @@
 
 using namespace std;
 
+// ------- Instances ---------
 CHESS_BOARD CHESS;
 MOVE_GENERATOR GENERATOR(CHESS.GET_BOARD(), CHESS.GET_HISTORY());
 SEARCH ENGINE(&CHESS, &GENERATOR);
 
+// ------- Function Declerations --------
 void DISPLAY_USER_INTERFACE();
 
 void START_NEW_GAME(char play);
@@ -63,6 +65,7 @@ void test(CHESS_BOARD & CHESS)
 	//ENGINE.EVALUATE();
 }
 
+// --------- main ---------
 int main()
 {	//MOVE_GENERATOR GEN(CHESS.GET_BOARD(), CHESS.GET_CASTLE_BOOLS(), CHESS.GET_HISTORY());
 	//SEARCH ENGINE(&CHESS, &GEN);
@@ -138,7 +141,13 @@ void DISPLAY_USER_INTERFACE()
 
 void ENGINE_MOVE()
 {
-	CHESS.MAKE_MOVE(ENGINE.FIND_BEST_MOVE(4));
+	Move move = ENGINE.FIND_BEST_MOVE(4);
+
+	if (move.piece != INT_MIN)
+		CHESS.MAKE_MOVE(move);
+	else {
+		
+	}
 }
 
 bool PLAYER_MOVE()
@@ -151,6 +160,7 @@ bool PLAYER_MOVE()
 	cout << "> ";
 	cin >> sfrom >> sto;
 	cout << "---------------------------------------------\n";
+	cout << "\nCooking...";
 
 	int from = CHESS.squareToMailbox(sfrom);
 	int to = CHESS.squareToMailbox(sto);
