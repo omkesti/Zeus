@@ -14,11 +14,15 @@ CHESS_BOARD CHESS;
 MOVE_GENERATOR GENERATOR(CHESS.GET_BOARD(), CHESS.GET_HISTORY());
 SEARCH ENGINE(&CHESS, &GENERATOR);
 
+void DISPLAY_USER_INTERFACE();
+
 void START_NEW_GAME(char play);
 
 void ENGINE_MOVE();
 bool PLAYER_MOVE();
+
 bool CHECK_PLAYER_MOVE(int from, int to);
+bool IS_VALID_MOVE(Move move, MOVE_GENERATOR* GENERATOR);
 
 void test(CHESS_BOARD & CHESS)
 {
@@ -109,21 +113,27 @@ void START_NEW_GAME(char play)
 	CHESS.RESET_BOARD();
 
 	while (true) {
-		cout << "-------- // ZEUS CHESS ENGINE \\\\--------- " << endl << endl;
-		CHESS.SHOW_BOARD();
-
-		ENGINE.DISPLAY_SCORE();
-		CHESS.SHOW_HISTORY();
-
 		if (play == 'b') {
-			ENGINE_MOVE();			                                                
-			PLAYER_MOVE();
+			ENGINE_MOVE();
+			DISPLAY_USER_INTERFACE();
+			while (!PLAYER_MOVE()) {};
 		}
 		else {
+			DISPLAY_USER_INTERFACE();
 			if (!PLAYER_MOVE()) continue;
 			ENGINE_MOVE();
 		}
 	}
+}
+
+void DISPLAY_USER_INTERFACE()
+{
+	CHESS.clearScreen();
+	cout << "    --------------------- // ZEUS CHESS ENGINE \\\\------------------ " << endl << endl;
+	CHESS.SHOW_BOARD();
+
+	ENGINE.DISPLAY_SCORE();
+	CHESS.SHOW_HISTORY();
 }
 
 void ENGINE_MOVE()
@@ -140,7 +150,7 @@ bool PLAYER_MOVE()
 	cout << "\n---------------------------------------------\n";
 	cout << "> ";
 	cin >> sfrom >> sto;
-	cout << "\n---------------------------------------------\n";
+	cout << "---------------------------------------------\n";
 
 	int from = CHESS.squareToMailbox(sfrom);
 	int to = CHESS.squareToMailbox(sto);
@@ -172,5 +182,41 @@ bool CHECK_PLAYER_MOVE(int from, int to)
 		}
 	}
 
+	if (isValid)
+	{
+		Move move = { CHESS.GET_BOARD()[from], from, to };
+		CHESS.MAKE_MOVE(move);
+		if (!IS_VALID_MOVE(move, &GENERATOR))
+			isValid = false;
+
+		CHESS.UNMAKE_MOVE();
+	}
+
 	return isValid;
+}
+
+bool IS_VALID_MOVE(Move move, MOVE_GENERATOR* GENERATOR)
+{
+	//// ------ Make Move -------
+	//if (!CHESS->MAKE_MOVE(move)) return false;
+
+	// ------ Check if the King is left under attack -------
+	int KING = (!CHESS.GET_TURN()) ? PIECES::W_KING : PIECES::B_KING;
+	int* BOARD = CHESS.GET_BOARD();
+
+	for (int POS = 21; POS < 99; POS++)
+	{
+		if (BOARD[POS] == PIECES::EMPTY || BOARD[POS] == PIECES::OFF) continue;
+
+		if (BOARD[POS] == KING)
+		{
+			// Illegal move (KING left under check)
+			if (GENERATOR->CHECK_ATTACK(POS, !CHESS.GET_TURN()))
+				return false;
+			else
+				return true;
+		}
+	}
+
+	return false;
 }

@@ -127,9 +127,9 @@ private:
     
     void INVALID();
 
-    void clearScreen();
-
 public:
+
+    void clearScreen();
 
     int* GET_BOARD();
     
@@ -156,4 +156,9 @@ public:
     int squareToMailbox(const std::string& square);
 
     std::string pieceToString(int piece);
+
+    void CHANGE_TURN()
+    {
+        WHITE_TURN = !WHITE_TURN;
+    }
 };

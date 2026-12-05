@@ -129,7 +129,7 @@ int* CHESS_BOARD::GET_BOARD()
     }
 
 void CHESS_BOARD::SHOW_BOARD() {
-        clearScreen();
+        //clearScreen();
 
         const std::string border = "    +-------+-------+-------+-------+-------+-------+-------+-------+\n";
 
@@ -313,68 +313,3 @@ std::string CHESS_BOARD::pieceToString(int piece) {
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//CHESS_BOARD CHESS;
-//
-//// -- Function declerations --
-//
-//void SHOW_BOARD();
-//void RESET_BOARD();
-//int* GET_BOARD();
-//HISTORY_BUNDLE* GET_HISTORY();
-//bool GET_TURN();
-//CHESS_BOARD* GET_CHESS();
-//
-//
-//// -- Function definitions --
-//
-//void SHOW_BOARD()
-//{
-//	CHESS.SHOW_BOARD();
-//}
-//
-//void RESET_BOARD()
-//{
-//	CHESS.RESET_BOARD();
-//}
-//
-//int* GET_BOARD()
-//{
-//	return CHESS.GET_BOARD();
-//}
-//
-//HISTORY_BUNDLE* GET_HISTORY()
-//{
-//	return CHESS.GET_HISTORY();
-//}
-// 
-//bool GET_TURN()
-//{
-//	return CHESS.GET_TURN();
-//}
-//
-//CHESS_BOARD* GET_CHESS()
-//{
-//	return &CHESS;
-//}
-//
-//void ENGINE_MOVE()
-//{
-//
-//}

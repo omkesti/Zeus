@@ -26,10 +26,10 @@ public:
 
 		// ------ Check if the King is left under attack -------
 		int KING = (!CHESS->GET_TURN()) ? PIECES::W_KING : PIECES::B_KING;
-
+		int* BOARD = CHESS->GET_BOARD();
+		
 		for (int POS = 21; POS < 99; POS++)
 		{
-			int* BOARD = CHESS->GET_BOARD();
 			if (BOARD[POS] == PIECES::EMPTY || BOARD[POS] == PIECES::OFF) continue;
 
 			if (BOARD[POS] == KING)

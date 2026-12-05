@@ -100,19 +100,3 @@ void SEARCH::DISPLAY_SCORE()
 		std::cout << "------------------------------------------------------" << std::endl;
 	}
 
-
-
-
-
-
-
-
-
-
-
-//SEARCH ENGINE(GET_CHESS(), GET_GENERATOR());
-//
-//Move FIND_BEST_MOVE(int DEPTH)
-//{
-//	ENGINE.FIND_BEST_MOVE(DEPTH);
-//}
