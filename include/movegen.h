@@ -71,28 +71,28 @@ private:
 	bool KN_MOVE_CHECK(const int POS);
 
 	// ---- Attack Check ----
-	bool SLIDING_CHECK(const int POS);
+	bool SLIDING_CHECK(const int POS, bool isTurnWhite);
 
-	bool KNIGHT_CHECK(const int POS);
+	bool KNIGHT_CHECK(const int POS, bool isTurnWhite);
 
-	bool PAWN_CHECK(const int POS);
+	bool PAWN_CHECK(const int POS, bool isTurnWhite);
 
-	bool KING_CHECK(const int POS);
+	bool KING_CHECK(const int POS, bool isTurnWhite);
 	// ----------------------
 
 	// Piece checks
-	bool CHECK_ROOK_OR_QUEEN(int target);
+	bool CHECK_ROOK_OR_QUEEN(int target, bool isTurnWhite);
 
-	bool CHECK_BISHOP_OR_QUEEN(int target);
+	bool CHECK_BISHOP_OR_QUEEN(int target, bool isTurnWhite);
 
-	bool CHECK_IFPAWN(int target);
+	bool CHECK_IFPAWN(int target, bool isTurnWhite);
 
-	bool CHECK_KING(int target);
+	bool CHECK_KING(int target, bool isTurnWhite);
 
-	bool CHECK_KNIGHT(int target);
+	bool CHECK_KNIGHT(int target, bool isTurnWhite);
 
 	// common attack check functions
-	bool IS_ATTACKER(const int target);
+	bool IS_ATTACKER(const int target, bool isTurnWhite);
 
 public:
 	MOVE_GENERATOR();
@@ -104,7 +104,7 @@ public:
 
 	void SHOW_GENERATED_MOVES();
 
-	bool CHECK_ATTACK(const int POS);
+	bool CHECK_ATTACK(const int POS, bool isWhiteTurn);
 
 	GENERATED_MOVES_BUNDLE GET_GENERATED_MOVES();
 };

@@ -134,7 +134,7 @@ void MOVE_GENERATOR::KING_SIDE_CASTLING(const int POS)
 	// Check weather opp piece isnt attacking
 	for (int i = 1; i <= 2; i++)
 	{
-		if (CHECK_ATTACK(POS + (i * DIRECTIONS[1])))
+		if (CHECK_ATTACK(POS + (i * DIRECTIONS[1]), wTURN))
 		{
 			return;
 		}
@@ -155,7 +155,7 @@ void MOVE_GENERATOR::QUEEN_SIDE_CASTLING(const int POS)
 	// Check weather opp piece isnt attacking
 	for (int i = 1; i <= 3; i++)
 	{
-		if (CHECK_ATTACK(POS + (i * DIRECTIONS[3])))
+		if (CHECK_ATTACK(POS + (i * DIRECTIONS[3]), wTURN))
 		{
 			return;
 		}
@@ -337,21 +337,21 @@ bool MOVE_GENERATOR::KN_MOVE_CHECK(const int POS)
 }
 
 // ---- Attack Check ----
-bool MOVE_GENERATOR::CHECK_ATTACK(const int POS)
+bool MOVE_GENERATOR::CHECK_ATTACK(const int POS, bool isTurnWhite)
 {
 	//CHECK_QUEEN(POS);
-	if (SLIDING_CHECK(POS))
+	if (SLIDING_CHECK(POS, isTurnWhite))
 		return true;
-	else if (KNIGHT_CHECK(POS))
+	else if (KNIGHT_CHECK(POS, isTurnWhite))
 		return true;
-	else if (PAWN_CHECK(POS))
+	else if (PAWN_CHECK(POS, isTurnWhite))
 		return true;
-	else if (KING_CHECK(POS))
+	else if (KING_CHECK(POS, isTurnWhite))
 		return true;
 	else return false;
 }
 
-bool MOVE_GENERATOR::SLIDING_CHECK(const int POS)
+bool MOVE_GENERATOR::SLIDING_CHECK(const int POS, bool isTurnWhite)
 {
 	for (int j = 0; j < 8; j++)
 	{
@@ -361,16 +361,16 @@ bool MOVE_GENERATOR::SLIDING_CHECK(const int POS)
 		while (!slide_end) {
 			current_target += DIRECTIONS[j];
 
-			if (IS_ATTACKER(POS + current_target))
+			if (IS_ATTACKER(POS + current_target, isTurnWhite))
 			{
-				if (j < 4 && CHECK_ROOK_OR_QUEEN(POS + current_target))
+				if (j < 4 && CHECK_ROOK_OR_QUEEN(POS + current_target, isTurnWhite))
 					return true;
-				else if (j >= 4 && CHECK_BISHOP_OR_QUEEN(POS + current_target))
+				else if (j >= 4 && CHECK_BISHOP_OR_QUEEN(POS + current_target, isTurnWhite))
 					return true;
 				else break;
 			}
 			else if ((BOARD[POS + current_target] == PIECES::OFF || 
-				((wTURN) ? isWhite(POS + current_target) : !isWhite(POS + current_target))) && 
+				((isTurnWhite) ? isWhite(POS + current_target) : !isWhite(POS + current_target))) && 
 				BOARD[POS + current_target] != PIECES::EMPTY)
 				break;
 		}
@@ -379,108 +379,108 @@ bool MOVE_GENERATOR::SLIDING_CHECK(const int POS)
 	return false;
 }
 
-bool MOVE_GENERATOR::KNIGHT_CHECK(const int POS)
+bool MOVE_GENERATOR::KNIGHT_CHECK(const int POS, bool isTurnWhite)
 {
 	// Top
 	int alpha = 2 * DIRECTIONS[0] + DIRECTIONS[1];
 	int beta = 2 * DIRECTIONS[0] + DIRECTIONS[3];
 
-	if ((IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta)) && (CHECK_KNIGHT(POS + alpha) || CHECK_KNIGHT(POS + beta)))
+	if ((IS_ATTACKER(POS + alpha, isTurnWhite) || IS_ATTACKER(POS + beta, isTurnWhite)) && (CHECK_KNIGHT(POS + alpha, isTurnWhite) || CHECK_KNIGHT(POS + beta, isTurnWhite)))
 		return true;
 
 	// Bottom
 	alpha = 2 * DIRECTIONS[2] + DIRECTIONS[1];
 	beta = 2 * DIRECTIONS[2] + DIRECTIONS[3];
 
-	if ((IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta)) && (CHECK_KNIGHT(POS + alpha) || CHECK_KNIGHT(POS + beta)))
+	if ((IS_ATTACKER(POS + alpha, isTurnWhite) || IS_ATTACKER(POS + beta, isTurnWhite)) && (CHECK_KNIGHT(POS + alpha, isTurnWhite) || CHECK_KNIGHT(POS + beta, isTurnWhite)))
 		return true;
 
 	// left
 	alpha = 2 * DIRECTIONS[3] + DIRECTIONS[0];
 	beta = 2 * DIRECTIONS[3] + DIRECTIONS[2];
 
-	if ((IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta)) && (CHECK_KNIGHT(POS + alpha) || CHECK_KNIGHT(POS + beta)))
+	if ((IS_ATTACKER(POS + alpha, isTurnWhite) || IS_ATTACKER(POS + beta, isTurnWhite)) && (CHECK_KNIGHT(POS + alpha, isTurnWhite) || CHECK_KNIGHT(POS + beta, isTurnWhite)))
 		return true;
 
 	// Bottom
 	alpha = 2 * DIRECTIONS[1] + DIRECTIONS[0];
 	beta = 2 * DIRECTIONS[1] + DIRECTIONS[2];
 
-	if ((IS_ATTACKER(POS + alpha) || IS_ATTACKER(POS + beta)) && (CHECK_KNIGHT(POS + alpha) || CHECK_KNIGHT(POS + beta)))
+	if ((IS_ATTACKER(POS + alpha, isTurnWhite) || IS_ATTACKER(POS + beta, isTurnWhite)) && (CHECK_KNIGHT(POS + alpha, isTurnWhite) || CHECK_KNIGHT(POS + beta, isTurnWhite)))
 		return true;
 
 	return false;
 }
 
-bool MOVE_GENERATOR::PAWN_CHECK(const int POS)
+bool MOVE_GENERATOR::PAWN_CHECK(const int POS, bool isTurnWhite)
 {
-	int alpha = (wTURN) ? (DIRECTIONS[0] + DIRECTIONS[1]) : (DIRECTIONS[2] + DIRECTIONS[1]);
-	int beta = (wTURN) ? (DIRECTIONS[0] + DIRECTIONS[3]) : (DIRECTIONS[2] + DIRECTIONS[3]);
+	int alpha = (isTurnWhite) ? (DIRECTIONS[0] + DIRECTIONS[1]) : (DIRECTIONS[2] + DIRECTIONS[1]);
+	int beta = (isTurnWhite) ? (DIRECTIONS[0] + DIRECTIONS[3]) : (DIRECTIONS[2] + DIRECTIONS[3]);
 
-	if ((IS_ATTACKER(POS + alpha) && CHECK_IFPAWN(POS + alpha)) ||
-		(IS_ATTACKER(POS + beta) && CHECK_IFPAWN(POS + beta)))
+	if ((IS_ATTACKER(POS + alpha, isTurnWhite) && CHECK_IFPAWN(POS + alpha, isTurnWhite)) ||
+		(IS_ATTACKER(POS + beta, isTurnWhite) && CHECK_IFPAWN(POS + beta, isTurnWhite)))
 		return true;
 	else return false;
 }
 
-bool MOVE_GENERATOR::KING_CHECK(const int POS)
+bool MOVE_GENERATOR::KING_CHECK(const int POS, bool isTurnWhite)
 {
-	if ((IS_ATTACKER(POS + DIRECTIONS[0]) && CHECK_KING(POS + DIRECTIONS[0])) ||
-		(IS_ATTACKER(POS + DIRECTIONS[1]) && CHECK_KING(POS + DIRECTIONS[1])) ||
-		(IS_ATTACKER(POS + DIRECTIONS[2]) && CHECK_KING(POS + DIRECTIONS[2])) ||
-		(IS_ATTACKER(POS + DIRECTIONS[3]) && CHECK_KING(POS + DIRECTIONS[3])) ||
-		(IS_ATTACKER(POS + (DIRECTIONS[0] + DIRECTIONS[1])) && CHECK_KING(POS + (DIRECTIONS[0] + DIRECTIONS[1]))) ||
-		(IS_ATTACKER(POS + (DIRECTIONS[0] + DIRECTIONS[3])) && CHECK_KING(POS + (DIRECTIONS[0] + DIRECTIONS[3]))) ||
-		(IS_ATTACKER(POS + (DIRECTIONS[2] + DIRECTIONS[1])) && CHECK_KING(POS + (DIRECTIONS[2] + DIRECTIONS[1]))) ||
-		(IS_ATTACKER(POS + (DIRECTIONS[2] + DIRECTIONS[3])) && CHECK_KING(POS + (DIRECTIONS[2] + DIRECTIONS[3]))))
+	if ((IS_ATTACKER(POS + DIRECTIONS[0], isTurnWhite) && CHECK_KING(POS + DIRECTIONS[0], isTurnWhite)) ||
+		(IS_ATTACKER(POS + DIRECTIONS[1], isTurnWhite) && CHECK_KING(POS + DIRECTIONS[1], isTurnWhite)) ||
+		(IS_ATTACKER(POS + DIRECTIONS[2], isTurnWhite) && CHECK_KING(POS + DIRECTIONS[2], isTurnWhite)) ||
+		(IS_ATTACKER(POS + DIRECTIONS[3], isTurnWhite) && CHECK_KING(POS + DIRECTIONS[3], isTurnWhite)) ||
+		(IS_ATTACKER(POS + (DIRECTIONS[0] + DIRECTIONS[1]), isTurnWhite) && CHECK_KING(POS + (DIRECTIONS[0] + DIRECTIONS[1]), isTurnWhite)) ||
+		(IS_ATTACKER(POS + (DIRECTIONS[0] + DIRECTIONS[3]), isTurnWhite) && CHECK_KING(POS + (DIRECTIONS[0] + DIRECTIONS[3]), isTurnWhite)) ||
+		(IS_ATTACKER(POS + (DIRECTIONS[2] + DIRECTIONS[1]), isTurnWhite) && CHECK_KING(POS + (DIRECTIONS[2] + DIRECTIONS[1]), isTurnWhite)) ||
+		(IS_ATTACKER(POS + (DIRECTIONS[2] + DIRECTIONS[3]), isTurnWhite) && CHECK_KING(POS + (DIRECTIONS[2] + DIRECTIONS[3]), isTurnWhite)))
 		return true;
 	else return false;
 }
 // ----------------------
 
 // Piece checks
-bool MOVE_GENERATOR::CHECK_ROOK_OR_QUEEN(int target)
+bool MOVE_GENERATOR::CHECK_ROOK_OR_QUEEN(int target, bool isTurnWhite)
 {
-	if ((wTURN) ? ((BOARD[target] == PIECES::B_QUEEN) || (BOARD[target] == PIECES::B_ROOK)) : ((BOARD[target] == PIECES::W_QUEEN) || (BOARD[target] == PIECES::W_ROOK)))
+	if ((isTurnWhite) ? ((BOARD[target] == PIECES::B_QUEEN) || (BOARD[target] == PIECES::B_ROOK)) : ((BOARD[target] == PIECES::W_QUEEN) || (BOARD[target] == PIECES::W_ROOK)))
 		return true;
 	else return false;
 }
 
-bool MOVE_GENERATOR::CHECK_BISHOP_OR_QUEEN(int target)
+bool MOVE_GENERATOR::CHECK_BISHOP_OR_QUEEN(int target, bool isTurnWhite)
 {
-	if ((wTURN) ? ((BOARD[target] == PIECES::B_QUEEN) || (BOARD[target] == PIECES::B_BISHOP)) : ((BOARD[target] == PIECES::W_QUEEN) || (BOARD[target] == PIECES::W_BISHOP)))
+	if ((isTurnWhite) ? ((BOARD[target] == PIECES::B_QUEEN) || (BOARD[target] == PIECES::B_BISHOP)) : ((BOARD[target] == PIECES::W_QUEEN) || (BOARD[target] == PIECES::W_BISHOP)))
 		return true;
 	else return false;
 }
 
-bool MOVE_GENERATOR::CHECK_IFPAWN(int target)
+bool MOVE_GENERATOR::CHECK_IFPAWN(int target, bool isTurnWhite)
 {
-	if ((wTURN) ? (BOARD[target] == PIECES::B_PAWN) : (BOARD[target] == PIECES::W_PAWN))
+	if ((isTurnWhite) ? (BOARD[target] == PIECES::B_PAWN) : (BOARD[target] == PIECES::W_PAWN))
 		return true;
 	else return false;
 }
 
-bool MOVE_GENERATOR::CHECK_KING(int target)
+bool MOVE_GENERATOR::CHECK_KING(int target, bool isTurnWhite)
 {
-	if ((wTURN) ? (BOARD[target] == PIECES::B_KING) : (BOARD[target] == PIECES::W_KING))
+	if ((isTurnWhite) ? (BOARD[target] == PIECES::B_KING) : (BOARD[target] == PIECES::W_KING))
 		return true;
 	else return false;
 }
 
-bool MOVE_GENERATOR::CHECK_KNIGHT(int target)
+bool MOVE_GENERATOR::CHECK_KNIGHT(int target, bool isTurnWhite)
 {
-	if (BOARD[target] == ((wTURN) ? PIECES::B_KNIGHT : PIECES::W_KNIGHT)) return true;
+	if (BOARD[target] == ((isTurnWhite) ? PIECES::B_KNIGHT : PIECES::W_KNIGHT)) return true;
 	else return false;
 }
 
 // common attack check functions
-bool MOVE_GENERATOR::IS_ATTACKER(const int target)
+bool MOVE_GENERATOR::IS_ATTACKER(const int target, bool isTurnWhite)
 {
 	if (BOARD[target] == PIECES::OFF)
 		return false;
 	else if (BOARD[target] == PIECES::EMPTY)
 		return false;
-	else if ((wTURN) ? !isWhite(target) : isWhite(target))
+	else if ((isTurnWhite) ? !isWhite(target) : isWhite(target))
 		return true;
 	else return false;
 }

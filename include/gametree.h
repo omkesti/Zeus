@@ -25,7 +25,7 @@ public:
 		//if (!CHESS->MAKE_MOVE(move)) return false;
 
 		// ------ Check if the King is left under attack -------
-		int KING = (CHESS->GET_TURN()) ? PIECES::W_KING : PIECES::B_KING;
+		int KING = (!CHESS->GET_TURN()) ? PIECES::W_KING : PIECES::B_KING;
 
 		for (int POS = 21; POS < 99; POS++)
 		{
@@ -35,12 +35,14 @@ public:
 			if (BOARD[POS] == KING)
 			{
 				// Illegal move (KING left under check)
-				if (GENERATOR->CHECK_ATTACK(POS))
+				if (GENERATOR->CHECK_ATTACK(POS, !CHESS->GET_TURN()))
 					return false;
 				else
 					return true;
 			}
 		}
+
+		return false;
 	}
 
 public:
@@ -110,11 +112,11 @@ public:
 				continue;
 			}
 
-			//if (!IS_VALID_MOVE(MOVES[i], &GEN))
-			//{
-			//	CHESS->UNMAKE_MOVE();
-			//	continue;
-			//}
+			if (!IS_VALID_MOVE(MOVES[i], &GEN))
+			{
+				CHESS->UNMAKE_MOVE();
+				continue;
+			}
 
 			int data = (CHESS->GET_TURN()) ? INT_MIN : INT_MAX;
 			Node* next = new Node(data);
