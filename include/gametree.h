@@ -18,27 +18,12 @@ public:
 
 		Node(int data) : data{ data } {}
 	};
-
-	int findKing(bool isTurnWhite)
-	{
-		int KING = (isTurnWhite) ? PIECES::W_KING : PIECES::B_KING;
-		for (int POS = 21; POS < 99; POS++)
-		{
-			if (BOARD[POS] == PIECES::EMPTY || BOARD[POS] == PIECES::OFF) continue;
-
-			if (BOARD[POS] == KING)
-			{
-				return POS;
-			}
-		}
-
-		return -1;
-	}
 	
 	bool IS_VALID_MOVE(Move move, MOVE_GENERATOR* GENERATOR)
 	{
 		// ------ Check if the King is left under attack -------
-		int KING_POS = findKing(!CHESS->GET_TURN());
+		//int KING_POS = CHESS->findKing(!CHESS->GET_TURN());
+		int KING_POS = ((!CHESS->GET_TURN()) ? CHESS->getWhiteKingPOS() : CHESS->getBlackKingPOS());
 
 		if (KING_POS != -1)
 		{
@@ -132,7 +117,7 @@ public:
 		// Empty lst handling...
 		if (state->lst.empty())
 		{
-			int KING_POS = findKing(CHESS->GET_TURN());
+			int KING_POS = ((CHESS->GET_TURN()) ? CHESS->getWhiteKingPOS() : CHESS->getBlackKingPOS());
 			if (KING_POS != -1) { 
 				if (GEN.CHECK_ATTACK(KING_POS, CHESS->GET_TURN())) // checkmate
 				{

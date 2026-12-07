@@ -101,6 +101,11 @@ void CHESS_BOARD::UPDATE_MOVE(int pos, int target)
     BOARD[target] = BOARD[pos];
     BOARD[pos] = PIECES::EMPTY;
 
+    // Updating the king position
+    if (BOARD[target] == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
+        (WHITE_TURN) ? WKING_POS = target : BKING_POS = target;
+    }
+
     // ------ TURN switching -------
     WHITE_TURN = !WHITE_TURN;
 }
@@ -201,6 +206,11 @@ bool CHESS_BOARD::UNMAKE_MOVE()
         // Updating MAIN Pieces
         BOARD[move.target] = STATE.PIECE_CAPTURED;
         BOARD[move.pos] = move.piece;
+
+        // Updating the King Positions
+        if (BOARD[move.pos] == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
+            (WHITE_TURN) ? WKING_POS = move.pos : BKING_POS = move.pos;
+        }
 
         // Updating Rook if there was a castling move
         if (move.piece == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
@@ -312,4 +322,28 @@ std::string CHESS_BOARD::pieceToString(int piece) {
     }
 }
 
+int CHESS_BOARD::findKing(bool isTurnWhite)
+{
+    int KING = (isTurnWhite) ? PIECES::W_KING : PIECES::B_KING;
+    for (int POS = 21; POS < 99; POS++)
+    {
+        if (BOARD[POS] == PIECES::EMPTY || BOARD[POS] == PIECES::OFF) continue;
 
+        if (BOARD[POS] == KING)
+        {
+            return POS;
+        }
+    }
+
+    return -1;
+}
+
+int CHESS_BOARD::getWhiteKingPOS()
+{
+    return WKING_POS;
+}
+
+int CHESS_BOARD::getBlackKingPOS()
+{
+    return BKING_POS;
+}

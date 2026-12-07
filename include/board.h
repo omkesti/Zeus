@@ -116,6 +116,9 @@ private:
     bool                    VALID_CASTLE_BOOLS[4] = { true, true, true, true };
     unsigned int            CASTLING_RIGHTS : 4 = 0b1111;
 
+    int WKING_POS = 95;
+    int BKING_POS = 25;
+
     bool isWhite(const int POS);
     char PIECE_MAP(int piece);
     
@@ -156,4 +159,11 @@ public:
     int squareToMailbox(const std::string& square);
 
     std::string pieceToString(int piece);
+
+    int findKing(bool isTurnWhite);
+
+    int getWhiteKingPOS();
+
+    int getBlackKingPOS();
+
 };

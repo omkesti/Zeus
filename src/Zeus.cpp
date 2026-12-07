@@ -20,10 +20,10 @@ void DISPLAY_USER_INTERFACE();
 
 void START_NEW_GAME(char play);
 
-void ENGINE_MOVE();
-bool PLAYER_MOVE();
+bool ENGINE_MOVE();
+int PLAYER_MOVE();
 
-bool CHECK_PLAYER_MOVE(int from, int to);
+int CHECK_PLAYER_MOVE(int from, int to);
 bool IS_VALID_MOVE(Move move, MOVE_GENERATOR* GENERATOR);
 
 void test(CHESS_BOARD & CHESS)
@@ -117,15 +117,43 @@ void START_NEW_GAME(char play)
 
 	while (true) {
 		if (play == 'b') {
-			ENGINE_MOVE();
+			if (!ENGINE_MOVE())
+				break;
+
 			DISPLAY_USER_INTERFACE();
-			while (!PLAYER_MOVE()) {};
+			while (PLAYER_MOVE() == 0) {};
+
+
 		}
 		else {
 			DISPLAY_USER_INTERFACE();
-			if (!PLAYER_MOVE()) continue;
-			ENGINE_MOVE();
+
+			int isValid = PLAYER_MOVE();
+			if (isValid == 0) continue;
+
+			if (!ENGINE_MOVE())
+				break;
 		}
+	}
+
+	int choice = -1;
+
+	cout << "Choose: " << endl;
+	cout << "1. Back" << endl;
+	cout << "2. exit" << endl;
+
+	cout << "Your Choice: ";
+	cin >> choice;
+
+	switch (choice) {
+	case 1: {
+		return;
+	}
+
+	case 2: {
+		cout << "\n> Bye .. =]";
+		exit(0);
+	}
 	}
 }
 
@@ -139,20 +167,34 @@ void DISPLAY_USER_INTERFACE()
 	CHESS.SHOW_HISTORY();
 }
 
-void ENGINE_MOVE()
+bool ENGINE_MOVE()
 {
 	Move move = ENGINE.FIND_BEST_MOVE(4);
 
-	if (move.piece != INT_MIN)
+	if (move.piece != INT_MIN) {
 		CHESS.MAKE_MOVE(move);
+		return true;
+	}
 	else {
+		int KING_POS = ((CHESS.GET_TURN()) ? CHESS.getWhiteKingPOS() : CHESS.getBlackKingPOS());
 		
+		if (KING_POS != -1) {
+			if (GENERATOR.CHECK_ATTACK(KING_POS, CHESS.GET_TURN())) // checkmate
+			{
+				cout << " \n---------------- // CHECKMATE! YOU WON. GOOD GAME =] \\\\ ----------------";
+			}
+			else  // stalemate
+			{
+				cout << " \n---------------- // STALEMATE! THAT WAS A DRAW. GOOD GAME =] \\\\ ----------------";
+			}
+		}
+
+		return false;
 	}
 }
 
-bool PLAYER_MOVE()
+int PLAYER_MOVE()
 {
-	Move move;
 	string sto, sfrom;
 	
 	cout << "\nEnter your move (FORMAT: POS= 'TO FROM'): ";
@@ -165,42 +207,58 @@ bool PLAYER_MOVE()
 	int from = CHESS.squareToMailbox(sfrom);
 	int to = CHESS.squareToMailbox(sto);
 	
-	if (!CHECK_PLAYER_MOVE(from, to))
+	int isValid = CHECK_PLAYER_MOVE(from, to);
+	
+	if (isValid == 0)
 	{
 		cout << "Invalid move played. Please try again..." << endl;
-		return false;
+		return 0;
 	}
+	else if (isValid == -1) {}
 
-	move = { CHESS.GET_BOARD()[from], from, to };
+	Move mv = { CHESS.GET_BOARD()[from], from, to };
 
-	CHESS.MAKE_MOVE(move);
-	return true;
+	CHESS.MAKE_MOVE(mv);
+	return 1;
 }
 
-bool CHECK_PLAYER_MOVE(int from, int to)
+int CHECK_PLAYER_MOVE(int from, int to)
 {
 	GENERATOR.GENERATE_ALL(CHESS.GET_TURN());
 	GENERATED_MOVES_BUNDLE GEN_BUNDLE = GENERATOR.GET_GENERATED_MOVES();
 	Move* MOVES = GEN_BUNDLE.MOVES;
-	bool isValid = false;
+	int isValid = 0;
 
 	for (int i = 0; i < GEN_BUNDLE.size; i++)
 	{
 		if (MOVES[i].pos == from && MOVES[i].target == to) {
-			isValid = true;
+			isValid = 1;
 			break;
 		}
 	}
 
-	if (isValid)
+	if (isValid == 1)
 	{
 		Move move = { CHESS.GET_BOARD()[from], from, to };
 		CHESS.MAKE_MOVE(move);
 		if (!IS_VALID_MOVE(move, &GENERATOR))
-			isValid = false;
+			isValid = 0;
 
 		CHESS.UNMAKE_MOVE();
 	}
+
+	//int KING_POS = CHESS.findKing(CHESS.GET_TURN());
+
+	//if (KING_POS != -1) {
+	//	if (GENERATOR.CHECK_ATTACK(KING_POS, CHESS.GET_TURN())) // checkmate
+	//	{
+	//		cout << " \n---------------- // CHECKMATE! YOU WON. GOOD GAME =] \\\\ ----------------";
+	//	}
+	//	else  // stalemate
+	//	{
+	//		cout << " \n---------------- // STALEMATE! THAT WAS A DRAW. GOOD GAME =] \\\\ ----------------";
+	//	}
+	//}
 
 	return isValid;
 }
