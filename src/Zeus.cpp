@@ -202,7 +202,6 @@ int PLAYER_MOVE()
 	cout << "> ";
 	cin >> sfrom >> sto;
 	cout << "---------------------------------------------\n";
-	cout << "\nCooking...";
 
 	int from = CHESS.squareToMailbox(sfrom);
 	int to = CHESS.squareToMailbox(sto);
@@ -216,8 +215,26 @@ int PLAYER_MOVE()
 	}
 	else if (isValid == -1) {}
 
-	Move mv = { CHESS.GET_BOARD()[from], from, to };
+	// ASKING IF PROMOTION
+	char PROM = '\0';
 
+	if (CHESS.GET_BOARD()[from] == ((CHESS.GET_TURN()) ? PIECES::W_PAWN : PIECES::B_PAWN))
+	{
+		if ((CHESS.GET_TURN()) ?
+			(from >= 31 && from <= 38 && to >= 21 && to <= 28) :
+			(from >= 81 && from <= 88 && to >= 91 && to <= 98))
+		{
+			cout << "\nEnter which piece would you like to promote \n(Queen: 'q', Rook: 'r', Bishop: 'b', Knight: 'k'):";
+			cout << "\n---------------------------------------------\n";
+			cout << "> ";
+			cin >> PROM;
+			cout << "---------------------------------------------\n";
+		}
+	}
+
+	Move mv = { CHESS.GET_BOARD()[from], from, to, PROM };
+
+	cout << "\nCooking...";
 	CHESS.MAKE_MOVE(mv);
 	return 1;
 }

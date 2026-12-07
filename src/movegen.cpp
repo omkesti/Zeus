@@ -116,9 +116,9 @@ bool MOVE_GENERATOR::MOVE_CHECK(const int to, const int POS)
 	}
 }
 
-void MOVE_GENERATOR::ADD_MOVE(const int from, const int to)
+void MOVE_GENERATOR::ADD_MOVE(const int from, const int to, char promo)
 {
-	GENERATED_MOVE_LOG[++GENERATED_MOVE_TRACKER] = { BOARD[from], from, to };
+	GENERATED_MOVE_LOG[++GENERATED_MOVE_TRACKER] = { BOARD[from], from, to, promo};
 }
 
 // castling checking functions
@@ -196,7 +196,17 @@ void MOVE_GENERATOR::PAWN_BLOCK_CHECK(int POS, int steps)
 	for (int i = 1; i <= steps; i++)
 	{
 		if (BOARD[POS + (i * dir)] == PIECES::EMPTY)
-			ADD_MOVE(POS, POS + (i * dir));
+		{
+			// Promotion adding 4 similar pawn moves for each (Queen, Rook, Knight, Bishop)
+			if ((wTURN) ? POS >= 31 && POS <= 38 : POS >= 81 && POS <= 88)
+			{
+				ADD_MOVE(POS, POS + (i * dir), 'q');
+				ADD_MOVE(POS, POS + (i * dir), 'r');
+				ADD_MOVE(POS, POS + (i * dir), 'b');
+				ADD_MOVE(POS, POS + (i * dir), 'k');
+			}
+			else ADD_MOVE(POS, POS + (i * dir));
+		}
 		else
 			break;
 	}
@@ -209,10 +219,31 @@ void MOVE_GENERATOR::CHECK_PAWN_ATTACK(const int POS)
 
 	if (((wTURN) ? !isWhite(POS + alpha) : isWhite(POS + alpha)) &&
 		BOARD[POS + alpha] != PIECES::EMPTY && BOARD[POS + alpha] != PIECES::OFF)
-		ADD_MOVE(POS, POS + alpha);
+	{
+		// Promotion adding 4 similar pawn moves for each (Queen, Rook, Knight, Bishop)
+		if ((wTURN) ? POS >= 31 && POS <= 38 : POS >= 81 && POS <= 88)
+		{
+			ADD_MOVE(POS, POS + alpha, 'q');
+			ADD_MOVE(POS, POS + alpha, 'r');
+			ADD_MOVE(POS, POS + alpha, 'b');
+			ADD_MOVE(POS, POS + alpha, 'k');
+		}
+		else ADD_MOVE(POS, POS + alpha);
+	}
+
 	if (((wTURN) ? !isWhite(POS + beta) : isWhite(POS + beta)) &&
 		BOARD[POS + beta] != PIECES::EMPTY && BOARD[POS + beta] != PIECES::OFF)
-		ADD_MOVE(POS, POS + beta);
+	{
+		// Promotion adding 4 similar pawn moves for each (Queen, Rook, Knight, Bishop)
+		if ((wTURN) ? POS >= 31 && POS <= 38 : POS >= 81 && POS <= 88)
+		{
+			ADD_MOVE(POS, POS + beta, 'q');
+			ADD_MOVE(POS, POS + beta, 'r');
+			ADD_MOVE(POS, POS + beta, 'b');
+			ADD_MOVE(POS, POS + beta, 'k');
+		}
+		else ADD_MOVE(POS, POS + beta);
+	}
 }
 
 void MOVE_GENERATOR::CHECK_enPesant(const int POS)

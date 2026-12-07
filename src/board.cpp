@@ -55,7 +55,7 @@ std::string CHESS_BOARD::PIECE_ART(int piece, int line) {
     return s;
 }
 
-void CHESS_BOARD::UPDATE_MOVE(int pos, int target)
+void CHESS_BOARD::UPDATE_MOVE(int pos, int target, char PROM)
 {
     // NEW LOGIC
     HISTORY_TRACKER++;
@@ -64,7 +64,7 @@ void CHESS_BOARD::UPDATE_MOVE(int pos, int target)
     HISTORY[HISTORY_TRACKER].en_Pessant_SQUARE = -1;
 
     // ------- Adding move to History --------
-    HISTORY[HISTORY_TRACKER].move = { BOARD[pos], pos, target };
+    HISTORY[HISTORY_TRACKER].move = { BOARD[pos], pos, target, PROM };
 
     // ------- Adding captured entity --------
     HISTORY[HISTORY_TRACKER].PIECE_CAPTURED = BOARD[target];
@@ -100,6 +100,29 @@ void CHESS_BOARD::UPDATE_MOVE(int pos, int target)
     // Moving Regular Pieces
     BOARD[target] = BOARD[pos];
     BOARD[pos] = PIECES::EMPTY;
+
+    // PROMOTION
+    switch (PROM) {
+    case 'q': BOARD[target] = (WHITE_TURN) ? PIECES::W_QUEEN : PIECES::B_QUEEN; break;
+    case 'r': BOARD[target] = (WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK; break;
+    case 'b': BOARD[target] = (WHITE_TURN) ? PIECES::W_BISHOP : PIECES::B_BISHOP; break;
+    case 'k': BOARD[target] = (WHITE_TURN) ? PIECES::W_KNIGHT : PIECES::B_KNIGHT; break;
+    }
+
+    //if (BOARD[target] == ((WHITE_TURN) ? PIECES::W_PAWN : PIECES::B_PAWN))
+    //{
+    //    if ((WHITE_TURN) ?
+    //        (pos >= 31 && pos <= 38 && target >= 21 && target <= 28) :
+    //        (pos >= 81 && pos <= 88 && target >= 91 && target <= 98))
+    //    {
+    //        switch (PROM) {
+    //        case 'q': BOARD[target] = (WHITE_TURN) ? PIECES::W_QUEEN : PIECES::B_QUEEN; break;
+    //        case 'r': BOARD[target] = (WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK; break;
+    //        case 'b': BOARD[target] = (WHITE_TURN) ? PIECES::W_BISHOP : PIECES::B_BISHOP; break;
+    //        case 'k': BOARD[target] = (WHITE_TURN) ? PIECES::W_KNIGHT : PIECES::B_KNIGHT; break;
+    //        }
+    //    }
+    //}
 
     // Updating the king position
     if (BOARD[target] == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
@@ -180,7 +203,7 @@ bool CHESS_BOARD::MAKE_MOVE(Move move)
         if ((BOARD[move.pos] != PIECES::EMPTY && BOARD[move.pos] != PIECES::OFF) &&
             (BOARD[move.target] != PIECES::OFF) && ((WHITE_TURN) ? isWhite(move.pos) : !isWhite(move.pos)))
         {
-            UPDATE_MOVE(move.pos, move.target);
+            UPDATE_MOVE(move.pos, move.target, move.promo);
             return true;
         }
         else
@@ -206,6 +229,17 @@ bool CHESS_BOARD::UNMAKE_MOVE()
         // Updating MAIN Pieces
         BOARD[move.target] = STATE.PIECE_CAPTURED;
         BOARD[move.pos] = move.piece;
+
+        // PROMOTION HANDLING
+        //if (BOARD[move.piece] == ((WHITE_TURN) ? PIECES::W_PAWN : PIECES::B_PAWN))
+        //{
+        //    if ((WHITE_TURN) ?
+        //        (move.pos >= 31 && move.pos <= 38 && move.target >= 21 && move.target <= 28) :
+        //        (move.pos >= 81 && move.pos <= 88 && move.target >= 91 && move.target <= 98))
+        //    {
+        //       
+        //    }
+        //}
 
         // Updating the King Positions
         if (BOARD[move.pos] == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {

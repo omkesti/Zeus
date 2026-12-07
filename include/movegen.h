@@ -42,7 +42,7 @@ private:
 	// common functions
 	bool MOVE_CHECK(const int to, const int POS);
 
-	void ADD_MOVE(const int from, const int to);
+	void ADD_MOVE(const int from, const int to, char promo = '\0');
 
 	// castling checking functions
 	void KING_SIDE_CASTLING(const int POS);

@@ -14,7 +14,7 @@ void SEARCH::MINIMAX_ALPHABETA() {}
 
 Move SEARCH::MINIMAX(GAME_TREE* TREE, int DEPTH)
 {
-	Move temp = { INT_MIN, INT_MIN, INT_MIN };
+	Move temp = { INT_MIN, INT_MIN, INT_MIN, '\0'};
 	GET_BEST_MOVE(temp, TREE->get_ROOT(), DEPTH, DEPTH);
 	return temp;
 }

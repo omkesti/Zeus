@@ -51,6 +51,7 @@ struct Move {
 	int		piece;
 	int		pos;
 	int		target;
+	char	promo = '\0';
 };
 
 struct BoardState {

@@ -124,7 +124,7 @@ private:
     
     std::string PIECE_ART(int piece, int line);
 
-    void UPDATE_MOVE(int pos, int target);
+    void UPDATE_MOVE(int pos, int target, char PROM = '\0');
 
     void CASTLING_RIGHT_CHECK(const int pos, const int target);
     

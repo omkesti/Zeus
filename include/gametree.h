@@ -69,10 +69,11 @@ public:
 	
 	void BUILD_GAMETREE(int depth) 
 	{
-		BUILD(this->root, depth);
+		char PROMOTIONS[4] = { 'q', 'r', 'b', 'k' };
+		BUILD(this->root, depth, PROMOTIONS);
 	}
 	
-	void BUILD(Node*& state, int depth)
+	void BUILD(Node*& state, int depth, char* PROMOTIONS)
 	{
 		if (state == nullptr)
 		{
@@ -92,13 +93,32 @@ public:
 		Move* MOVES = GEN_BUNDLE.MOVES;
 		int size = GEN_BUNDLE.size;
 
+		//int PROM_tracker = 0;
+
 		for (int i = 0; i < size; ++i)
 		{
-			if (!CHESS->MAKE_MOVE(MOVES[i])) {
+			Move move = MOVES[i];
+			//if ((move.piece == ((CHESS->GET_TURN()) ? PIECES::W_PAWN : PIECES::B_PAWN)) && 
+			//	((CHESS->GET_TURN()) ?
+			//	(move.pos >= 31 && move.pos <= 38 && move.target >= 21 && move.target <= 28) :
+			//	(move.pos >= 81 && move.pos <= 88 && move.target >= 91 && move.target <= 98)))
+			//{
+			//	if (!CHESS->MAKE_MOVE(move, PROMOTIONS[PROM_tracker])) {
+			//		continue;
+			//	}
+			//	PROM_tracker = (PROM_tracker + 1) % 4;
+			//}
+			//else {
+			//	if (!CHESS->MAKE_MOVE(move)) {
+			//		continue;
+			//	}
+			//}
+
+			if (!CHESS->MAKE_MOVE(move)) {
 				continue;
 			}
 
-			if (!IS_VALID_MOVE(MOVES[i], &GEN))
+			if (!IS_VALID_MOVE(move, &GEN))
 			{
 				CHESS->UNMAKE_MOVE();
 				continue;
@@ -107,10 +127,10 @@ public:
 			int data = (CHESS->GET_TURN()) ? INT_MIN : INT_MAX;
 			Node* next = new Node(data);
 			next->isMAX = (CHESS->GET_TURN()) ? true : false;
-			next->move = MOVES[i];
+			next->move = move;
 			state->lst.emplace_front(next);
 
-			BUILD(next, depth - 1);
+			BUILD(next, depth - 1, PROMOTIONS);
 			CHESS->UNMAKE_MOVE();
 		}
 
