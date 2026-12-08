@@ -70,8 +70,8 @@ void CHESS_BOARD::UPDATE_MOVE(int pos, int target, char PROM)
     HISTORY[HISTORY_TRACKER].PIECE_CAPTURED = BOARD[target];
 
     // ------- Adding Castling Rights --------
-    HISTORY[HISTORY_TRACKER].CASTLING_RIGHTS = CASTLING_RIGHTS;
     CASTLING_RIGHT_CHECK(pos, target);
+    HISTORY[HISTORY_TRACKER].CASTLING_RIGHTS = CASTLING_RIGHTS;
 
     // ------- Adding/Playing EnPessant if done ------
     if (BOARD[pos] == ((WHITE_TURN) ? PIECES::W_PAWN : PIECES::B_PAWN))
@@ -218,8 +218,8 @@ bool CHESS_BOARD::UNMAKE_MOVE()
         // NEW LOGIC
 
         // -------- 
-        WHITE_TURN = !WHITE_TURN;
         if (HISTORY_TRACKER == -1) return false;
+        WHITE_TURN = !WHITE_TURN;
 
         BoardState STATE = HISTORY[HISTORY_TRACKER--];
         Move move = STATE.move;
@@ -229,17 +229,6 @@ bool CHESS_BOARD::UNMAKE_MOVE()
         // Updating MAIN Pieces
         BOARD[move.target] = STATE.PIECE_CAPTURED;
         BOARD[move.pos] = move.piece;
-
-        // PROMOTION HANDLING
-        //if (BOARD[move.piece] == ((WHITE_TURN) ? PIECES::W_PAWN : PIECES::B_PAWN))
-        //{
-        //    if ((WHITE_TURN) ?
-        //        (move.pos >= 31 && move.pos <= 38 && move.target >= 21 && move.target <= 28) :
-        //        (move.pos >= 81 && move.pos <= 88 && move.target >= 91 && move.target <= 98))
-        //    {
-        //       
-        //    }
-        //}
 
         // Updating the King Positions
         if (BOARD[move.pos] == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
