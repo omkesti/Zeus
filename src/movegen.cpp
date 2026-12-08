@@ -97,31 +97,34 @@ void MOVE_GENERATOR::SLIDING_CHECK(const int POS, int DIRECTIONS_START, int DIRE
 }
 
 // common functions
-bool MOVE_GENERATOR::MOVE_CHECK(const int to, const int POS)
+bool MOVE_GENERATOR::MOVE_CHECK(const int POS, const int to)
 {
-	if (BOARD[POS] == PIECES::OFF)
+	if (BOARD[to] == PIECES::OFF)
 	{
 		return true;
 	}
-	else if (BOARD[POS] == PIECES::EMPTY)
+	else if (BOARD[to] == PIECES::EMPTY)
 	{
-		ADD_MOVE(to, POS);
+		ADD_MOVE(POS, to);
 		return false;
 	}
-	else if ((wTURN) ? isWhite(POS) : !isWhite(POS))
+	else if ((wTURN) ? isWhite(to) : !isWhite(to))
 	{
 		return true;
 	}
-	else if ((wTURN) ? !isWhite(POS) : isWhite(POS))
+	else if ((wTURN) ? !isWhite(to) : isWhite(to))
 	{
-		ADD_MOVE(to, POS);
+		ADD_MOVE(POS, to);
 		return true;
 	}
+	else return true;
 }
 
 void MOVE_GENERATOR::ADD_MOVE(const int from, const int to, char promo)
 {
 	GENERATED_MOVE_LOG[++GENERATED_MOVE_TRACKER] = { BOARD[from], from, to, promo};
+
+	// Generated move log full condition is yet to be implemented.
 }
 
 // castling checking functions
@@ -281,14 +284,16 @@ void MOVE_GENERATOR::CHECK_OPP_PAWN(const int POS)
 		(BOARD[POS + right] == PIECES::EMPTY))
 		return;
 
-	if ((wTURN) ? !isWhite(POS + left) : isWhite(POS + left))
+	if (((wTURN) ? !isWhite(POS + left) : isWhite(POS + left)) &&
+		(BOARD[POS + left] != PIECES::EMPTY && BOARD[POS + left] != PIECES::OFF))
 	{
 		int alpha = (wTURN) ? left + DIRECTIONS[0] : left + DIRECTIONS[2];
 
 		if (CHECK_LAST_PAWNMOVE(POS + left))
 			ADD_MOVE(POS, POS + alpha);
 	}
-	else if ((wTURN) ? !isWhite(POS + right) : isWhite(POS + right))
+	else if (((wTURN) ? !isWhite(POS + right) : isWhite(POS + right)) &&
+		(BOARD[POS + right] != PIECES::EMPTY && BOARD[POS + right] != PIECES::OFF))
 	{
 		int beta = (wTURN) ? right + DIRECTIONS[0] : right + DIRECTIONS[2];
 
