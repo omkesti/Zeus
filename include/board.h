@@ -135,6 +135,8 @@ public:
 
     int* GET_BOARD();
     
+    int GET_CASTLING_RIGHTS();
+
     void SHOW_BOARD();
 
     void SHOW_HISTORY();

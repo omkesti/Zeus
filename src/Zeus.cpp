@@ -130,6 +130,7 @@ void START_NEW_GAME(char play)
 			int res;
 			while ((res = PLAYER_MOVE()) == 0) {};
 			if (res == -1) break;
+			DISPLAY_USER_INTERFACE();
 		}
 		else {
 			DISPLAY_USER_INTERFACE();
@@ -137,6 +138,8 @@ void START_NEW_GAME(char play)
 			int res;
 			if (( res = PLAYER_MOVE()) == 0) continue;
 			if (res == -1) break;
+
+			DISPLAY_USER_INTERFACE();
 
 			if (!ENGINE_MOVE())
 				break;
@@ -176,6 +179,7 @@ void DISPLAY_USER_INTERFACE()
 
 bool ENGINE_MOVE()
 {
+	cout << "\n > Cooking...";
 	Move move = ENGINE.FIND_BEST_MOVE(4);
 
 	if (move.piece != INT_MIN) {
@@ -275,7 +279,6 @@ int PLAYER_MOVE()
 
 	Move mv = { CHESS.GET_BOARD()[from], from, to, PROM };
 
-	cout << "\nCooking...";
 	CHESS.MAKE_MOVE(mv);
 	return 1;
 }
@@ -283,7 +286,7 @@ int PLAYER_MOVE()
 vector<Move> GET_VALID_MOVES()
 {
 	vector<Move> moves;
-	GENERATOR.GENERATE_ALL(CHESS.GET_TURN());
+	GENERATOR.GENERATE_ALL(CHESS.GET_TURN(), CHESS.GET_CASTLING_RIGHTS());
 	GENERATED_MOVES_BUNDLE GEN_BUNDLE = GENERATOR.GET_GENERATED_MOVES();
 	Move* MOVES = GEN_BUNDLE.MOVES;
 

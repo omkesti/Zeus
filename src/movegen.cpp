@@ -535,13 +535,14 @@ MOVE_GENERATOR::MOVE_GENERATOR(const int* board,
 		HISTORY_TRACKER = HISTORY_pack->HISTORY_Tracker;
 	}
 
-void MOVE_GENERATOR::GENERATE_ALL(const bool TURN)
+void MOVE_GENERATOR::GENERATE_ALL(const bool TURN, int castlingRights)
 	{
 		// TURN holds bool value
 		// TURN = 1 ----- White move
 		// TURN = 0 ----- Black move
 
 		wTURN = TURN;
+		CASTLING_RIGHTS = castlingRights;
 
 		// Empty the move store
 		GENERATED_MOVE_TRACKER = -1;

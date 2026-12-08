@@ -22,7 +22,6 @@ public:
 	bool IS_VALID_MOVE(Move move, MOVE_GENERATOR* GENERATOR)
 	{
 		// ------ Check if the King is left under attack -------
-		//int KING_POS = CHESS->findKing(!CHESS->GET_TURN());
 		int KING_POS = ((!CHESS->GET_TURN()) ? CHESS->getWhiteKingPOS() : CHESS->getBlackKingPOS());
 
 		if (KING_POS != -1)
@@ -87,7 +86,7 @@ public:
 		}
 		
 		MOVE_GENERATOR GEN(CHESS->GET_BOARD(), CHESS->GET_HISTORY());
-		GEN.GENERATE_ALL(CHESS->GET_TURN());
+		GEN.GENERATE_ALL(CHESS->GET_TURN(), CHESS->GET_CASTLING_RIGHTS());
 		GENERATED_MOVES_BUNDLE GEN_BUNDLE = GEN.GET_GENERATED_MOVES();
 		Move* MOVES = GEN_BUNDLE.MOVES;
 		int size = GEN_BUNDLE.size;

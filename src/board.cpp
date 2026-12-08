@@ -70,8 +70,8 @@ void CHESS_BOARD::UPDATE_MOVE(int pos, int target, char PROM)
     HISTORY[HISTORY_TRACKER].PIECE_CAPTURED = BOARD[target];
 
     // ------- Adding Castling Rights --------
-    CASTLING_RIGHT_CHECK(pos, target);
     HISTORY[HISTORY_TRACKER].CASTLING_RIGHTS = CASTLING_RIGHTS;
+    CASTLING_RIGHT_CHECK(pos, target);
 
     // ------- Adding/Playing EnPessant if done ------
     if (BOARD[pos] == ((WHITE_TURN) ? PIECES::W_PAWN : PIECES::B_PAWN))
@@ -187,8 +187,7 @@ void CHESS_BOARD::SHOW_BOARD() {
 
 void CHESS_BOARD::SHOW_HISTORY()
     {
-        std::cout << "\n---- Move Log ----";
-        std::cout << "\nPiece - From - To\n";
+        std::cout << "\n------ Move Log ------\n";
 
         for (int i = 0; i <= HISTORY_TRACKER; i++)
         {
@@ -196,6 +195,8 @@ void CHESS_BOARD::SHOW_HISTORY()
                 mailboxToSquare(HISTORY[i].move.pos) << " -> " <<
                 mailboxToSquare(HISTORY[i].move.target) << std::endl;
         }
+
+        std::cout << "-----------------------\n";
     }
 
 bool CHESS_BOARD::MAKE_MOVE(Move move)
@@ -274,6 +275,11 @@ bool CHESS_BOARD::GET_TURN()
     {
         return WHITE_TURN;
     }
+
+int CHESS_BOARD::GET_CASTLING_RIGHTS()
+{
+    return CASTLING_RIGHTS;
+}
 
 HISTORY_BUNDLE* CHESS_BOARD::GET_HISTORY()
     {

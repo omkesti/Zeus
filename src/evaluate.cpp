@@ -16,8 +16,6 @@ EVALUATE::EVALUATE(EVALUATE&& eval)
 	eval.BOARD = nullptr;
 }
 
-
-
 int EVALUATE::GET_EVAL()
 {
 	int SCORE = 0;

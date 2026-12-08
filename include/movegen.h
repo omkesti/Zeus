@@ -11,7 +11,6 @@ class MOVE_GENERATOR {
 private:
 	const int*			BOARD;
 	bool				wTURN = true;
-	//const bool*			CASTLE_BOOLS;
 
 	Move				GENERATED_MOVE_LOG[256];
 	int					GENERATED_MOVE_TRACKER = -1;
@@ -20,6 +19,8 @@ private:
 	const int*			HISTORY_TRACKER;
 
 	int					DIRECTIONS[8] = { -10, 1, 10, -1, -11, -9, 11, 9 };
+
+	int					CASTLING_RIGHTS : 4 = 0b1111;
 
 	bool isWhite(const int POS);
 
@@ -100,7 +101,7 @@ public:
 	MOVE_GENERATOR(const int* board,
 		HISTORY_BUNDLE* HISTORY_pack);
 
-	void GENERATE_ALL(const bool TURN);
+	void GENERATE_ALL(const bool TURN, int castlingRights);
 
 	void SHOW_GENERATED_MOVES();
 
