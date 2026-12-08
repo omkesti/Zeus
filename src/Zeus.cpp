@@ -239,6 +239,12 @@ int PLAYER_MOVE()
 	cin >> sfrom >> sto;
 	cout << "---------------------------------------------\n";
 
+	if (sfrom == "/exit")
+	{
+		cout << "\nExiting..." << endl;
+		return -1;
+	}
+
 	int from = CHESS.squareToMailbox(sfrom);
 	int to = CHESS.squareToMailbox(sto);
 	

@@ -192,8 +192,8 @@ void CHESS_BOARD::SHOW_HISTORY()
 
         for (int i = 0; i <= HISTORY_TRACKER; i++)
         {
-            std::cout << pieceToString(HISTORY[i].move.piece) << "  |  " <<
-                mailboxToSquare(HISTORY[i].move.pos) << "  |  " <<
+            std::cout << pieceToString(HISTORY[i].move.piece) << "        " <<
+                mailboxToSquare(HISTORY[i].move.pos) << " -> " <<
                 mailboxToSquare(HISTORY[i].move.target) << std::endl;
         }
     }
@@ -214,70 +214,65 @@ bool CHESS_BOARD::MAKE_MOVE(Move move)
     }
 
 bool CHESS_BOARD::UNMAKE_MOVE()
-    {
-        // NEW LOGIC
+{
+    // NEW LOGIC
 
-        // -------- 
-        if (HISTORY_TRACKER == -1) return false;
-        WHITE_TURN = !WHITE_TURN;
+    // -------- 
+    if (HISTORY_TRACKER == -1) return false;
+    WHITE_TURN = !WHITE_TURN;
 
-        BoardState STATE = HISTORY[HISTORY_TRACKER--];
-        Move move = STATE.move;
+    BoardState STATE = HISTORY[HISTORY_TRACKER--];
+    Move move = STATE.move;
 
-        // ---------- Updating physically on BOARD ---------
+    // ---------- Updating physically on BOARD ---------
 
-        // Updating MAIN Pieces
-        BOARD[move.target] = STATE.PIECE_CAPTURED;
-        BOARD[move.pos] = move.piece;
+    // Updating MAIN Pieces
+    BOARD[move.target] = STATE.PIECE_CAPTURED;
+    BOARD[move.pos] = move.piece;
 
-        // Updating the King Positions
-        if (BOARD[move.pos] == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
-            (WHITE_TURN) ? WKING_POS = move.pos : BKING_POS = move.pos;
-        }
-
-        // Updating Rook if there was a castling move
-        if (move.piece == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
-            if (move.target - move.pos == 2) {
-                BOARD[move.target + 1] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
-                BOARD[move.target - 1] = PIECES::EMPTY;
-            }
-            else if (move.pos - move.target == 2) {
-                BOARD[move.target - 2] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
-                BOARD[move.target + 1] = PIECES::EMPTY;
-            }
-        }
-
-        // En-Pessant Updating
-        if (STATE.en_Pessant_SQUARE != -1)
-        {
-            BOARD[(WHITE_TURN) ? (move.target + 10) : (move.target - 10)] = ((WHITE_TURN) ? PIECES::B_PAWN : PIECES::W_PAWN);
-        }
-
-        // Restoring Castling Rights
-        CASTLING_RIGHTS = STATE.CASTLING_RIGHTS;
-
-        return true;
+    // Updating the King Positions
+    if (BOARD[move.pos] == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
+        (WHITE_TURN) ? WKING_POS = move.pos : BKING_POS = move.pos;
     }
+
+    // Updating Rook if there was a castling move
+    if (move.piece == ((WHITE_TURN) ? PIECES::W_KING : PIECES::B_KING)) {
+        if (move.target - move.pos == 2) {
+            BOARD[move.target + 1] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
+            BOARD[move.target - 1] = PIECES::EMPTY;
+        }
+        else if (move.pos - move.target == 2) {
+            BOARD[move.target - 2] = ((WHITE_TURN) ? PIECES::W_ROOK : PIECES::B_ROOK);
+            BOARD[move.target + 1] = PIECES::EMPTY;
+        }
+    }
+
+    // En-Pessant Updating
+    if (STATE.en_Pessant_SQUARE != -1)
+    {
+        BOARD[(WHITE_TURN) ? (move.target + 10) : (move.target - 10)] = ((WHITE_TURN) ? PIECES::B_PAWN : PIECES::W_PAWN);
+    }
+
+    // Restoring Castling Rights
+    CASTLING_RIGHTS = STATE.CASTLING_RIGHTS;
+
+    return true;
+}
 
 void CHESS_BOARD::SHOW_CAPTURED_MOVE()
-    {
-        std::cout << "\n ----------- Captured Piece Log -----------\n";
+{
+    std::cout << "\n ----------- Captured Piece Log -----------\n";
 
-        for (int i = 0; i <= HISTORY_TRACKER; i++) {
-            if (HISTORY[i].PIECE_CAPTURED != 0 && HISTORY[i].PIECE_CAPTURED != -1) {
-                std::cout << HISTORY[i].PIECE_CAPTURED << "    |    " << HISTORY_TRACKER << std::endl;
-            }
+    for (int i = 0; i <= HISTORY_TRACKER; i++) {
+        if (HISTORY[i].PIECE_CAPTURED != 0 && HISTORY[i].PIECE_CAPTURED != -1) {
+            std::cout << HISTORY[i].PIECE_CAPTURED << "    |    " << HISTORY_TRACKER << std::endl;
         }
     }
+}
 
 bool CHESS_BOARD::GET_TURN()
     {
         return WHITE_TURN;
-    }
-
-const bool* CHESS_BOARD::GET_CASTLE_BOOLS()
-    {
-        return VALID_CASTLE_BOOLS;
     }
 
 HISTORY_BUNDLE* CHESS_BOARD::GET_HISTORY()

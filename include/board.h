@@ -113,8 +113,7 @@ private:
 
     HISTORY_BUNDLE          HISTORY_getter = { HISTORY, &HISTORY_TRACKER };
 
-    bool                    VALID_CASTLE_BOOLS[4] = { true, true, true, true };
-    unsigned int            CASTLING_RIGHTS : 4 = 0b1111;
+    unsigned int            CASTLING_RIGHTS : 4 = 0b1111; // WK WQ Bk Bq
 
     int WKING_POS = 95;
     int BKING_POS = 25;
@@ -148,8 +147,6 @@ public:
 
     bool GET_TURN();
     
-    const bool* GET_CASTLE_BOOLS();
-
     HISTORY_BUNDLE* GET_HISTORY();
 
     void RESET_BOARD();
