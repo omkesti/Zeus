@@ -16,7 +16,7 @@ EVALUATE::EVALUATE(EVALUATE&& eval)
 	eval.BOARD = nullptr;
 }
 
-int EVALUATE::GET_EVAL()
+int EVALUATE::MATERIAL_EVALUATION()
 {
 	int SCORE = 0;
 
@@ -54,6 +54,34 @@ int EVALUATE::GET_EVAL()
 			break;
 		}
 	}
+
+	return SCORE;
+}
+
+int EVALUATE::ActivePieceEvaluation(MOVE_GENERATOR & Generator, CHESS_BOARD & Chess)
+{
+	const int scoringParam = 5;
+	int SCORE = 0;
+
+	Generator.GENERATE_ALL(true, Chess.GET_CASTLING_RIGHTS());
+	GENERATED_MOVES_BUNDLE GEN_BUNDLE = Generator.GET_GENERATED_MOVES();
+	int whiteSideScore = GEN_BUNDLE.size * scoringParam;
+
+	Generator.GENERATE_ALL(false, Chess.GET_CASTLING_RIGHTS());
+	GEN_BUNDLE = Generator.GET_GENERATED_MOVES();
+	int blackSideScore = -(GEN_BUNDLE.size * scoringParam);
+
+	SCORE += blackSideScore + whiteSideScore;
+
+	return SCORE;
+}
+
+int EVALUATE::GET_EVAL(MOVE_GENERATOR & Generator, CHESS_BOARD & Chess)
+{
+	int SCORE = 0;
+
+	SCORE += MATERIAL_EVALUATION();
+	SCORE += ActivePieceEvaluation(Generator, Chess);
 
 	return SCORE;
 }

@@ -29,57 +29,57 @@ bool SEARCH::IS_VALID_MOVE(Move move, MOVE_GENERATOR* GENERATOR)
 
 void SEARCH::MINIMAX_ALPHABETA() {}
 
-Move SEARCH::MINIMAX(GAME_TREE* TREE, int DEPTH)
-{
-	Move temp = { INT_MIN, INT_MIN, INT_MIN, '\0'};
-	GET_BEST_MOVE(temp, TREE->get_ROOT(), DEPTH, DEPTH);
-	return temp;
-}
+//Move SEARCH::MINIMAX(GAME_TREE* TREE, int DEPTH)
+//{
+//	Move temp = { INT_MIN, INT_MIN, INT_MIN, '\0'};
+//	GET_BEST_MOVE(temp, TREE->get_ROOT(), DEPTH, DEPTH);
+//	return temp;
+//}
 
-int SEARCH::GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state, int DEPTH, int max_DEPTH)
-{
-	if (DEPTH == 1 || state->lst.empty()) return state->data;
+//int SEARCH::GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state, int DEPTH, int max_DEPTH)
+//{
+//	if (DEPTH == 1 || state->lst.empty()) return state->data;
+//
+//	int MIN_MAX_VAL = (state->isMAX) ? INT_MIN : INT_MAX;
+//
+//	struct MINMAX {
+//		static int MAX(int data, int MIN_MAX, Move& move, Move& temp, int DEPTH, int max_DEPTH)
+//		{
+//			if (data >= MIN_MAX) {
+//				if (DEPTH == max_DEPTH) temp = move;
+//				return data;
+//			}
+//			else return MIN_MAX;
+//		}
+//
+//		static int MIN(int data, int MIN_MAX, Move& move, Move& temp, int DEPTH, int max_DEPTH)
+//		{
+//			if (data <= MIN_MAX) {
+//				if (DEPTH == max_DEPTH) temp = move;
+//				return data;
+//			}
+//			else return MIN_MAX;
+//		}
+//	};
+//
+//	for (auto NODE : state->lst)
+//	{
+//		if (NODE == nullptr)
+//			continue;
+//		int data = GET_BEST_MOVE(temp, NODE, DEPTH - 1, max_DEPTH);
+//		MIN_MAX_VAL = (state->isMAX) ? MINMAX::MAX(data, MIN_MAX_VAL, NODE->move, temp, DEPTH, max_DEPTH) :
+//			MINMAX::MIN(data, MIN_MAX_VAL, NODE->move, temp, DEPTH, max_DEPTH);
+//	}
+//
+//	return MIN_MAX_VAL;
+//}
 
-	int MIN_MAX_VAL = (state->isMAX) ? INT_MIN : INT_MAX;
-
-	struct MINMAX {
-		static int MAX(int data, int MIN_MAX, Move& move, Move& temp, int DEPTH, int max_DEPTH)
-		{
-			if (data >= MIN_MAX) {
-				if (DEPTH == max_DEPTH) temp = move;
-				return data;
-			}
-			else return MIN_MAX;
-		}
-
-		static int MIN(int data, int MIN_MAX, Move& move, Move& temp, int DEPTH, int max_DEPTH)
-		{
-			if (data <= MIN_MAX) {
-				if (DEPTH == max_DEPTH) temp = move;
-				return data;
-			}
-			else return MIN_MAX;
-		}
-	};
-
-	for (auto NODE : state->lst)
-	{
-		if (NODE == nullptr)
-			continue;
-		int data = GET_BEST_MOVE(temp, NODE, DEPTH - 1, max_DEPTH);
-		MIN_MAX_VAL = (state->isMAX) ? MINMAX::MAX(data, MIN_MAX_VAL, NODE->move, temp, DEPTH, max_DEPTH) :
-			MINMAX::MIN(data, MIN_MAX_VAL, NODE->move, temp, DEPTH, max_DEPTH);
-	}
-
-	return MIN_MAX_VAL;
-}
-
-GAME_TREE* SEARCH::GAME_TREE_BUILDER(int depth)
-{
-	GAME_TREE* TREE = new GAME_TREE(*CHESS);
-	TREE->BUILD_GAMETREE(depth);
-	return TREE;
-}
+//GAME_TREE* SEARCH::GAME_TREE_BUILDER(int depth)
+//{
+//	GAME_TREE* TREE = new GAME_TREE(*CHESS);
+//	TREE->BUILD_GAMETREE(depth);
+//	return TREE;
+//}
 
 SEARCH::SEARCH(CHESS_BOARD* CHESS, MOVE_GENERATOR* GEN)
 	{
@@ -116,7 +116,7 @@ Move SEARCH::BEST_MOVE(int depth)
 int SEARCH::Minimax(Move& bestMove, int depth, int maxDepth)
 {
 	if (depth == 1) {
-		return Evaluation.GET_EVAL();
+		return Evaluation.GET_EVAL(*GENERATOR, *CHESS);
 	}
 	
 	int bestScore = (CHESS->GET_TURN()) ? INT_MIN : INT_MAX;
@@ -158,17 +158,10 @@ int SEARCH::Minimax(Move& bestMove, int depth, int maxDepth)
 
 	if (!hasLegalMoves)
 	{
-		int KING_POS = ((CHESS->GET_TURN()) ? CHESS->getWhiteKingPOS() : CHESS->getBlackKingPOS());
-		if (KING_POS != -1) {
-			if (GEN.CHECK_ATTACK(KING_POS, isMax)) // checkmate
-			{
-				constexpr int Checkmate_score = 100000;
-				bestScore = (CHESS->GET_TURN()) ? -(Checkmate_score + depth) : (Checkmate_score + depth);
-			}
-			else { // stalemate
-				bestScore = 0;
-			}
-		}
+		int KING_POS = isMax ? CHESS->getWhiteKingPOS() : CHESS->getBlackKingPOS();
+		if (KING_POS != -1 && GEN.CHECK_ATTACK(KING_POS, isMax))
+			return isMax ? -(100000 + depth) : (100000 + depth);
+		return 0;
 	}
 
 	return bestScore;
@@ -186,8 +179,8 @@ void SEARCH::SHOW_BEST_MOVE(int DEPTH)
 void SEARCH::DISPLAY_SCORE()
 	{
 		EVALUATE eval(*CHESS);
-		std::cout << "\n------------------------------------------------------" << std::endl;
-		std::cout << "SCORE: " << eval.GET_EVAL() << std::endl;
-		std::cout << "------------------------------------------------------" << std::endl;
+		std::cout << "\n+------------------+" << std::endl;
+		std::cout << "| SCORE: " << eval.GET_EVAL(*GENERATOR, *CHESS) << std::endl;
+		std::cout << "+------------------+" << std::endl;
 	}
 

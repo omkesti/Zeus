@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include "board.h"
+#include "../include/movegen.h"
 
 class EVALUATE {
 private:
@@ -17,5 +18,9 @@ public:
 
 	EVALUATE(EVALUATE&& eval);
 
-	int GET_EVAL();
+	int MATERIAL_EVALUATION();
+
+	int ActivePieceEvaluation(MOVE_GENERATOR& Generator, CHESS_BOARD & Chess);
+
+	int GET_EVAL(MOVE_GENERATOR & Generator, CHESS_BOARD & Chess);
 };

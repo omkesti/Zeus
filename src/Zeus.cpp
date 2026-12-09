@@ -194,13 +194,13 @@ bool ENGINE_MOVE()
 			{
 				CHESS.clearScreen();
 				CHESS.SHOW_BOARD();
-				cout << " \n---------------- // CHECKMATE! YOU WON. GOOD GAME =] \\\\ ----------------";
+				cout << " \n---------------- // CHECKMATE! YOU WON. GOOD GAME =] \\\\ ----------------\n\n";
 			}
 			else  // stalemate
 			{
 				CHESS.clearScreen();
 				CHESS.SHOW_BOARD();
-				cout << " \n---------------- // STALEMATE! THAT WAS A DRAW. GOOD GAME =] \\\\ ----------------";
+				cout << " \n---------------- // STALEMATE! THAT WAS A DRAW. GOOD GAME =] \\\\ ----------------\n\n";
 			}
 		}
 

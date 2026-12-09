@@ -81,7 +81,7 @@ public:
 		}
 		
 		if (depth == 1) {
-			state->data = EVALUATION_engine.GET_EVAL();
+			//state->data = EVALUATION_engine.GET_EVAL();
 			return;
 		}
 		

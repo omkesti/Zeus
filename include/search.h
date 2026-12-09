@@ -8,7 +8,8 @@
 #include "types.h"
 #include "board.h"
 #include "movegen.h"
-#include "gametree.h"
+#include "evaluate.h"
+//#include "gametree.h"
 
 class SEARCH {
 private:
@@ -23,15 +24,15 @@ private:
 
 	void MINIMAX_ALPHABETA();
 
-	Move MINIMAX(GAME_TREE* TREE, int DEPTH);
+	//Move MINIMAX(GAME_TREE* TREE, int DEPTH);
 
 	Move BEST_MOVE(int depth);
 
 	int Minimax(Move& move, int depth, int maxDepth);
 	
-	int GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state = nullptr, int DEPTH = 5, int max_DEPTH = 5);
+	//int GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state = nullptr, int DEPTH = 5, int max_DEPTH = 5);
 
-	GAME_TREE* GAME_TREE_BUILDER(int depth);
+	//GAME_TREE* GAME_TREE_BUILDER(int depth);
 
 public:
 	SEARCH(CHESS_BOARD* CHESS, MOVE_GENERATOR* GEN);
