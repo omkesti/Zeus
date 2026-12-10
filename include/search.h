@@ -30,10 +30,6 @@ private:
 
 	int Minimax(Move& move, int depth, int maxDepth);
 	
-	//int GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state = nullptr, int DEPTH = 5, int max_DEPTH = 5);
-
-	//GAME_TREE* GAME_TREE_BUILDER(int depth);
-
 public:
 	SEARCH(CHESS_BOARD* CHESS, MOVE_GENERATOR* GEN);
 

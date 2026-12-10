@@ -29,58 +29,6 @@ bool SEARCH::IS_VALID_MOVE(Move move, MOVE_GENERATOR* GENERATOR)
 
 void SEARCH::MINIMAX_ALPHABETA() {}
 
-//Move SEARCH::MINIMAX(GAME_TREE* TREE, int DEPTH)
-//{
-//	Move temp = { INT_MIN, INT_MIN, INT_MIN, '\0'};
-//	GET_BEST_MOVE(temp, TREE->get_ROOT(), DEPTH, DEPTH);
-//	return temp;
-//}
-
-//int SEARCH::GET_BEST_MOVE(Move& temp, GAME_TREE::Node* state, int DEPTH, int max_DEPTH)
-//{
-//	if (DEPTH == 1 || state->lst.empty()) return state->data;
-//
-//	int MIN_MAX_VAL = (state->isMAX) ? INT_MIN : INT_MAX;
-//
-//	struct MINMAX {
-//		static int MAX(int data, int MIN_MAX, Move& move, Move& temp, int DEPTH, int max_DEPTH)
-//		{
-//			if (data >= MIN_MAX) {
-//				if (DEPTH == max_DEPTH) temp = move;
-//				return data;
-//			}
-//			else return MIN_MAX;
-//		}
-//
-//		static int MIN(int data, int MIN_MAX, Move& move, Move& temp, int DEPTH, int max_DEPTH)
-//		{
-//			if (data <= MIN_MAX) {
-//				if (DEPTH == max_DEPTH) temp = move;
-//				return data;
-//			}
-//			else return MIN_MAX;
-//		}
-//	};
-//
-//	for (auto NODE : state->lst)
-//	{
-//		if (NODE == nullptr)
-//			continue;
-//		int data = GET_BEST_MOVE(temp, NODE, DEPTH - 1, max_DEPTH);
-//		MIN_MAX_VAL = (state->isMAX) ? MINMAX::MAX(data, MIN_MAX_VAL, NODE->move, temp, DEPTH, max_DEPTH) :
-//			MINMAX::MIN(data, MIN_MAX_VAL, NODE->move, temp, DEPTH, max_DEPTH);
-//	}
-//
-//	return MIN_MAX_VAL;
-//}
-
-//GAME_TREE* SEARCH::GAME_TREE_BUILDER(int depth)
-//{
-//	GAME_TREE* TREE = new GAME_TREE(*CHESS);
-//	TREE->BUILD_GAMETREE(depth);
-//	return TREE;
-//}
-
 SEARCH::SEARCH(CHESS_BOARD* CHESS, MOVE_GENERATOR* GEN)
 	{
 		this->CHESS = CHESS;
@@ -90,18 +38,7 @@ SEARCH::SEARCH(CHESS_BOARD* CHESS, MOVE_GENERATOR* GEN)
 
 Move SEARCH::FIND_BEST_MOVE(int DEPTH)
 {
-	// 1. Build tree
-	// 2. Minimax Algo
-
-	//GAME_TREE* TREE = GAME_TREE_BUILDER(DEPTH + 1);
-
-	//Move FINAL_MOVE = MINIMAX(TREE, DEPTH + 1);
-
-	//TREE->clear();
-	//return FINAL_MOVE;
-
-
-	Move FINAL_MOVE = BEST_MOVE(DEPTH + 1);
+	Move FINAL_MOVE = BEST_MOVE(DEPTH);
 	return FINAL_MOVE;
 }
 
@@ -115,10 +52,6 @@ Move SEARCH::BEST_MOVE(int depth)
 
 int SEARCH::Minimax(Move& bestMove, int depth, int maxDepth)
 {
-	if (depth == 1) {
-		return Evaluation.GET_EVAL(*GENERATOR, *CHESS);
-	}
-	
 	int bestScore = (CHESS->GET_TURN()) ? INT_MIN : INT_MAX;
 	bool isMax = CHESS->GET_TURN();
 	
@@ -146,14 +79,19 @@ int SEARCH::Minimax(Move& bestMove, int depth, int maxDepth)
 
 		hasLegalMoves = true;
 		
-		int score = Minimax(bestMove, depth - 1, maxDepth);
-		CHESS->UNMAKE_MOVE();
-
-		if ((isMax) ? (score >= bestScore) : (score <= bestScore))
+		int score;
+		if (depth != 0)
 		{
-			bestScore = score;
-			if (depth == maxDepth) bestMove = move;
+			score = Minimax(bestMove, depth - 1, maxDepth);
+
+			if ((isMax) ? (score > bestScore) : (score < bestScore))
+			{
+				bestScore = score;
+				if (depth == maxDepth) bestMove = move;
+			}
 		}
+
+		CHESS->UNMAKE_MOVE();
 	}
 
 	if (!hasLegalMoves)
@@ -164,7 +102,8 @@ int SEARCH::Minimax(Move& bestMove, int depth, int maxDepth)
 		return 0;
 	}
 
-	return bestScore;
+	if (depth == 0) return Evaluation.GET_EVAL(*GENERATOR, *CHESS);
+	else return bestScore;
 }
 
 void SEARCH::SHOW_BEST_MOVE(int DEPTH)

@@ -9,6 +9,14 @@ private:
 	int score = 0;
 	int *BOARD = nullptr;
 
+	bool isWhite(int POS);
+	
+	int converter_120to64(int idx);
+
+	int MATERIAL_EVALUATION();
+
+	int ActivePieceEvaluation(MOVE_GENERATOR& Generator, CHESS_BOARD& Chess);
+
 public:
 	EVALUATE(CHESS_BOARD& board);
 
@@ -17,10 +25,6 @@ public:
 	void set_board(int* board);
 
 	EVALUATE(EVALUATE&& eval);
-
-	int MATERIAL_EVALUATION();
-
-	int ActivePieceEvaluation(MOVE_GENERATOR& Generator, CHESS_BOARD & Chess);
 
 	int GET_EVAL(MOVE_GENERATOR & Generator, CHESS_BOARD & Chess);
 };
