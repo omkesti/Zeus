@@ -18,7 +18,7 @@ SEARCH ENGINE(&CHESS, &GENERATOR);
 // ------- Function Declerations --------
 void DISPLAY_USER_INTERFACE();
 
-void START_NEW_GAME(char play);
+void GAME_LOOP(char play);
 
 bool ENGINE_MOVE();
 int PLAYER_MOVE();
@@ -27,49 +27,10 @@ int CHECK_PLAYER_MOVE(int from, int to, vector<Move> & moves);
 bool IS_VALID_MOVE(Move move, MOVE_GENERATOR* GENERATOR);
 vector<Move> GET_VALID_MOVES();
 
-void test(CHESS_BOARD & CHESS)
-{
-	CHESS.MAKE_MOVE({ PIECES::W_PAWN, POS::E2, POS::E4 });
-	CHESS.SHOW_BOARD();
-	CHESS.MAKE_MOVE({ PIECES::B_PAWN, POS::D7, POS::D5 });
-	CHESS.SHOW_BOARD();
-
-	CHESS.MAKE_MOVE({ PIECES::W_PAWN, POS::E4, POS::E5 });
-	CHESS.SHOW_BOARD();
-	CHESS.MAKE_MOVE({ PIECES::B_KNIGHT, POS::B8, POS::C6 });
-	CHESS.SHOW_BOARD();
-
-	CHESS.MAKE_MOVE({ PIECES::W_PAWN, POS::E5, POS::D6 });
-	CHESS.SHOW_BOARD();
-	//CHESS.MAKE_MOVE({ PIECES::B_BISHOP, POS::F8, POS::C5 });
-	//CHESS.SHOW_BOARD();
-
-	//CHESS.MAKE_MOVE({ PIECES::W_KING, POS::E1, POS::C1 });
-	//CHESS.SHOW_BOARD();
-
-	//CHESS.UNMAKE_MOVE();
-	//CHESS.UNMAKE_MOVE();
-	//CHESS.UNMAKE_MOVE();
-	//CHESS.UNMAKE_MOVE();
-	//CHESS.UNMAKE_MOVE();
-	CHESS.SHOW_BOARD();
-
-	//CHESS.MAKE_MOVE({ PIECES::W_BISHOP, POS::F1, POS::C4 });
-	//GEN.GENERATE_ALL(CHESS.GET_BOARD(), CHESS.GET_TURN());
-	//cout << "\n\n";
-	//CHESS.SHOW_BOARD();
-	//CHESS.MAKE_MOVE({ PIECES::B_BISHOP, POS::F8, POS::C5 });
-	//GEN.GENERATE_ALL(CHESS.GET_TURN());
-	//cout << "\n\n";
-	//CHESS.SHOW_BOARD();
-
-	//ENGINE.EVALUATE();
-}
-
 // --------- main ---------
 int main()
 {	
-	cout << "    --------------------- // ZEUS CHESS ENGINE \\\\------------------ " << endl << endl;
+	cout << "    --------------------- // ZEUS CHESS ENGINE \\\\ ------------------ " << endl << endl;
 	cout << "\Enter any key to start...";
 	char x;
 	cin >> x;
@@ -83,29 +44,30 @@ int main()
 		int choice = -1;
 
 		cout << "Choose: " << endl;
-		cout << "1. Start new game: " << endl;
+		cout << "1. Start new game. " << endl;
 		cout << "2. Continue." << endl;
 		cout << "3. exit" << endl;
 
-		cout << "Your Choice: ";
+		cout << "\n> ";
 		cin >> choice;
+		char isW = '\n';
 
 		switch (choice) {
 		case 1: {
 			char isW = '\n';
-			cout << endl << "White or Black (w/b): ";
+			cout << endl << "White or Black (w/b) > ";
 			cin >> isW;
 
-			START_NEW_GAME(isW);
+			GAME_LOOP(isW);
 			break;
 		}
 
-		//case 2: {
-		//	CONTINUE();
-		//}
+		case 2: {
+			GAME_LOOP(isW);
+		}
 
 		case 3: {
-			cout << "Bye .. =]\n";
+			cout << "\n> Bye .. =]\n";
 			exit(0);
 			break;
 		}
@@ -116,7 +78,7 @@ int main()
 	return 0;
 }
 
-void START_NEW_GAME(char play)
+void GAME_LOOP(char play)
 {
 	CHESS.RESET_BOARD();
 
@@ -148,11 +110,11 @@ void START_NEW_GAME(char play)
 
 	int choice = -1;
 
-	cout << "Choose: " << endl;
+	cout << "\nChoose (No): " << endl;
 	cout << "1. Back" << endl;
 	cout << "2. exit" << endl;
 
-	cout << "Your Choice: ";
+	cout << "\n> ";
 	cin >> choice;
 
 	switch (choice) {
@@ -161,7 +123,7 @@ void START_NEW_GAME(char play)
 	}
 
 	case 2: {
-		cout << "\n> Bye .. =]";
+		cout << "\n> Bye .. =]\n";
 		exit(0);
 	}
 	}
@@ -170,16 +132,16 @@ void START_NEW_GAME(char play)
 void DISPLAY_USER_INTERFACE()
 {
 	CHESS.clearScreen();
-	cout << "    --------------------- // ZEUS CHESS ENGINE \\\\------------------ " << endl << endl;
+	cout << "    --------------------- // ZEUS CHESS ENGINE \\\\ ------------------ " << endl << endl;
 	CHESS.SHOW_BOARD();
 
-	ENGINE.DISPLAY_SCORE();
+	//ENGINE.DISPLAY_SCORE();
 	CHESS.SHOW_HISTORY();
 }
 
 bool ENGINE_MOVE()
 {
-	cout << "\n > Cooking...";
+	cout << "\n > Thinking ...";
 	Move move = ENGINE.FIND_BEST_MOVE(4);
 
 	if (move.piece != INT_MIN) {
@@ -243,9 +205,9 @@ int PLAYER_MOVE()
 	cin >> sfrom >> sto;
 	cout << "---------------------------------------------\n";
 
-	if (sfrom == "/exit")
+	if (sfrom == "/exit" && sto == "game")
 	{
-		cout << "\nExiting..." << endl;
+		cout << "Exiting..." << endl;
 		return -1;
 	}
 

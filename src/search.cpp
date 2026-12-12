@@ -118,8 +118,8 @@ void SEARCH::SHOW_BEST_MOVE(int DEPTH)
 void SEARCH::DISPLAY_SCORE()
 	{
 		EVALUATE eval(*CHESS);
-		std::cout << "\n+------------------+" << std::endl;
+		std::cout << "\n+---------------->" << std::endl;
 		std::cout << "| SCORE: " << eval.GET_EVAL(*GENERATOR, *CHESS) << std::endl;
-		std::cout << "+------------------+" << std::endl;
+		std::cout << "+---------------->" << std::endl;
 	}
 

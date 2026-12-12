@@ -85,8 +85,6 @@ int EVALUATE::ActivePieceEvaluation(MOVE_GENERATOR & Generator, CHESS_BOARD & Ch
 	//GEN_BUNDLE = Generator.GET_GENERATED_MOVES();
 	//int blackSideScore = -(GEN_BUNDLE.size * scoringParam);
 
-	//SCORE += blackSideScore + whiteSideScore;
-
 	for (int i = 0; i < 120; i++)
 	{
 		if (BOARD[i] == PIECES::EMPTY || BOARD[i] == PIECES::OFF) continue;
@@ -95,36 +93,14 @@ int EVALUATE::ActivePieceEvaluation(MOVE_GENERATOR & Generator, CHESS_BOARD & Ch
 		POS = (isWhite(i)) ? POS : (POS ^ 56);
 
 		(isWhite(i)) ? SCORE += PIECE_SQUARE_TABLE[POS] : SCORE -= PIECE_SQUARE_TABLE[POS];
-		
-		//switch (BOARD[i])
-		//{
-		//case PIECES::W_PAWN: SCORE
-		//	break;
-		//case PIECES::W_KNIGHT: GENERATE_KNIGHT(POS);
-		//	break;
-		//case PIECES::W_BISHOP: GENERATE_BISHOP(POS);
-		//	break;
-		//case PIECES::W_ROOK: GENERATE_ROOK(POS);
-		//	break;
-		//case PIECES::W_QUEEN: GENERATE_QUEEN(POS);
-		//	break;
-		//case PIECES::W_KING: GENERATE_KING(POS);
-		//	break;
-
-		//case PIECES::B_PAWN: GENERATE_PAWN(POS);
-		//	break;
-		//case PIECES::B_KNIGHT: GENERATE_KNIGHT(POS);
-		//	break;
-		//case PIECES::B_BISHOP: GENERATE_BISHOP(POS);
-		//	break;
-		//case PIECES::B_ROOK: GENERATE_ROOK(POS);
-		//	break;
-		//case PIECES::B_QUEEN: GENERATE_QUEEN(POS);
-		//	break;
-		//case PIECES::B_KING: GENERATE_KING(POS);
-		//	break;
-		//}
 	}
+
+	//int W_KING_POS = Chess.getWhiteKingPOS();
+	//int B_KING_POS = Chess.getBlackKingPOS();
+	//int W_POS = converter_120to64(W_KING_POS);
+	//int B_POS = converter_120to64(B_KING_POS) ^ 56;
+
+	//SCORE += (2 * PIECE_SQUARE_TABLE[B_KING_POS] - 2 * PIECE_SQUARE_TABLE[W_KING_POS]);
 
 	return SCORE;
 }

@@ -187,8 +187,9 @@ void CHESS_BOARD::SHOW_BOARD() {
 
 void CHESS_BOARD::SHOW_HISTORY()
     {
-        std::cout << "\n------ Move Log ------\n";
+        std::cout << "\n------> Move Log <------\n";
 
+        if (HISTORY_TRACKER == -1) std::cout << "\n      -- EMPTY --      \n" << std::endl;
         for (int i = 0; i <= HISTORY_TRACKER; i++)
         {
             std::cout << pieceToString(HISTORY[i].move.piece) << "        " <<
@@ -196,7 +197,7 @@ void CHESS_BOARD::SHOW_HISTORY()
                 mailboxToSquare(HISTORY[i].move.target) << std::endl;
         }
 
-        std::cout << "-----------------------\n";
+        std::cout << "------------------------\n";
     }
 
 bool CHESS_BOARD::MAKE_MOVE(Move move)
