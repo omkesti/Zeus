@@ -135,7 +135,7 @@ void DISPLAY_USER_INTERFACE()
 	cout << "    --------------------- // ZEUS CHESS ENGINE \\\\ ------------------ " << endl << endl;
 	CHESS.SHOW_BOARD();
 
-	//ENGINE.DISPLAY_SCORE();
+	ENGINE.DISPLAY_SCORE();
 	CHESS.SHOW_HISTORY();
 }
 

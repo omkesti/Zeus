@@ -74,7 +74,6 @@ int EVALUATE::MATERIAL_EVALUATION()
 
 int EVALUATE::ActivePieceEvaluation(MOVE_GENERATOR & Generator, CHESS_BOARD & Chess)
 {
-	const int scoringParam = 5;
 	int SCORE = 0;
 
 	//Generator.GENERATE_ALL(true, Chess.GET_CASTLING_RIGHTS());
@@ -90,18 +89,36 @@ int EVALUATE::ActivePieceEvaluation(MOVE_GENERATOR & Generator, CHESS_BOARD & Ch
 		if (BOARD[i] == PIECES::EMPTY || BOARD[i] == PIECES::OFF) continue;
 
 		int POS = converter_120to64(i);
-		POS = (isWhite(i)) ? POS : (POS ^ 56);
+		switch (BOARD[i])
+		{
+		case PIECES::W_PAWN: SCORE += PAWN_SQUARE_TABLE[POS];
+			break;
+		case PIECES::W_KNIGHT: SCORE += KNIGHT_SQUARE_TABLE[POS];
+			break;
+		case PIECES::W_BISHOP: SCORE += BISHOP_SQUARE_TABLE[POS];
+			break;
+		case PIECES::W_ROOK: SCORE += ROOK_SQUARE_TABLE[POS];
+			break;
+		case PIECES::W_QUEEN: SCORE += QUEEN_SQUARE_TABLE[POS];
+			break;
+		case PIECES::W_KING: SCORE += KING_SQUARE_TABLE[POS];
+			break;
 
-		(isWhite(i)) ? SCORE += PIECE_SQUARE_TABLE[POS] : SCORE -= PIECE_SQUARE_TABLE[POS];
+		case PIECES::B_PAWN: SCORE -= PAWN_SQUARE_TABLE[POS ^ 56];
+			break;
+		case PIECES::B_KNIGHT: SCORE -= KNIGHT_SQUARE_TABLE[POS ^ 56];
+			break;
+		case PIECES::B_BISHOP: SCORE -= BISHOP_SQUARE_TABLE[POS ^ 56];
+			break;
+		case PIECES::B_ROOK: SCORE -= ROOK_SQUARE_TABLE[POS ^ 56];
+			break;
+		case PIECES::B_QUEEN: SCORE -= QUEEN_SQUARE_TABLE[POS ^ 56];
+			break;
+		case PIECES::B_KING: SCORE -= KING_SQUARE_TABLE[POS ^ 56];
+			break;
+		}
+		
 	}
-
-	//int W_KING_POS = Chess.getWhiteKingPOS();
-	//int B_KING_POS = Chess.getBlackKingPOS();
-	//int W_POS = converter_120to64(W_KING_POS);
-	//int B_POS = converter_120to64(B_KING_POS) ^ 56;
-
-	//SCORE += (2 * PIECE_SQUARE_TABLE[B_KING_POS] - 2 * PIECE_SQUARE_TABLE[W_KING_POS]);
-
 	return SCORE;
 }
 
